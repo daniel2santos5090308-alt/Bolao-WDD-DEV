@@ -12,6 +12,8 @@ export interface CoinStoreItem {
   previewValue: string;
   isActive: boolean;
   sortOrder: number;
+  /** Conquista que libera o item (Fase 12); null = livre. */
+  unlockAchievement: string | null;
 }
 
 export interface CoinUserItem {
@@ -41,7 +43,8 @@ function mapStoreItem(row: Record<string, unknown>): CoinStoreItem {
     rarity: String(row.rarity || 'comum'),
     previewValue: String(row.preview_value || ''),
     isActive: Boolean(row.is_active),
-    sortOrder: readNumber(row.sort_order)
+    sortOrder: readNumber(row.sort_order),
+    unlockAchievement: row.unlock_achievement ? String(row.unlock_achievement) : null
   };
 }
 
@@ -85,7 +88,7 @@ export function useCoinStore(userId: string, seasonKey: string) {
       const [itemsResult, inventoryResult] = await Promise.all([
         supabaseClient
           .from('coin_store_items')
-          .select('id, code, name, description, item_type, price, rarity, preview_value, is_active, sort_order')
+          .select('id, code, name, description, item_type, price, rarity, preview_value, is_active, sort_order, unlock_achievement')
           .eq('season_key', seasonKey)
           .eq('is_active', true)
           .order('sort_order', { ascending: true }),

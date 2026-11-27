@@ -5,6 +5,8 @@ import { useCoinTransactions } from '../hooks/useCoinTransactions';
 import type { CoinStoreItem } from '../hooks/useCoinStore';
 import { useCoinStore } from '../hooks/useCoinStore';
 import { getOwnedItemCodes } from '../services/coinInventory';
+import { useAchievements } from '../hooks/useAchievements';
+import { getItemLock, progressPercent, type ItemLock } from '../services/achievementRules';
 import type { AppRoute } from '../app/routes';
 import { getItemTypeLabel, getRarityLabel } from '../services/coinLabels';
 
@@ -78,12 +80,12 @@ function isImagePreview(value: string): boolean {
   return /\.(png|jpe?g|webp|gif|avif|svg)$/i.test(value) || value.startsWith('/assets/');
 }
 
-function StoreItemCard({ item, owned, availableBalance, purchasing, onPurchase }: { item: CoinStoreItem; owned: boolean; availableBalance: number; purchasing: boolean; onPurchase(item: CoinStoreItem): void }) {
-  const canBuy = !owned && availableBalance >= item.price && !purchasing;
+function StoreItemCard({ item, owned, lock, availableBalance, purchasing, onPurchase }: { item: CoinStoreItem; owned: boolean; lock: ItemLock | null; availableBalance: number; purchasing: boolean; onPurchase(item: CoinStoreItem): void }) {
+  const canBuy = !owned && !lock && availableBalance >= item.price && !purchasing;
   const hasImagePreview = isImagePreview(item.previewValue);
 
   return (
-    <article className="store-item-card">
+    <article className={`store-item-card${lock && !owned ? ' is-locked' : ''}`}>
       <div className={hasImagePreview ? 'store-item-card__preview store-item-card__preview--image' : 'store-item-card__preview'} style={!hasImagePreview && item.previewValue ? { '--item-color': item.previewValue } as CSSProperties : undefined}>
         {hasImagePreview ? <img src={item.previewValue} alt="" loading="lazy" /> : <span>{item.name.slice(0, 2).toUpperCase()}</span>}
       </div>
@@ -92,11 +94,16 @@ function StoreItemCard({ item, owned, availableBalance, purchasing, onPurchase }
           <span className="store-item-card__meta">{[getItemTypeLabel(item.itemType), getRarityLabel(item.rarity)].filter(Boolean).join(' · ')}</span>
           <h3>{item.name}</h3>
           <p>{item.description}</p>
+          {lock && !owned ? (
+            <p className="store-item-card__lock"><i className="bi bi-lock-fill" aria-hidden="true" /> Libera com: {lock.text}</p>
+          ) : null}
         </div>
         <div className="store-item-card__footer">
           <strong>{item.price.toLocaleString('pt-BR')} coins</strong>
           {owned ? (
             <span className="store-owned-badge">Adquirido</span>
+          ) : lock ? (
+            <button type="button" disabled>Bloqueado</button>
           ) : (
             <button type="button" onClick={() => onPurchase(item)} disabled={!canBuy}>
               {purchasing ? 'Comprando...' : availableBalance >= item.price ? 'Comprar' : 'Saldo insuficiente'}
@@ -119,6 +126,7 @@ export function CoinsPage({
 }: CoinsPageProps) {
   const transactions = useCoinTransactions(currentUser.id, seasonKey);
   const store = useCoinStore(currentUser.id, seasonKey);
+  const achievements = useAchievements(currentUser.id);
   const [transactionFilter, setTransactionFilter] = useState<'all' | 'credit' | 'debit'>('all');
   const totalBalance = availableBalance + lockedBalance;
   const loadedTransactions = transactions.transactions;
@@ -175,11 +183,35 @@ export function CoinsPage({
 
       {walletError ? <div className="error-banner">{walletError}</div> : null}
 
+      <section className="coin-ledger" aria-label="Conquistas">
+        <header>
+          <div>
+            <h2>Conquistas</h2>
+            <p>Calculadas pelo sistema. Cada conquista libera um item de futebol na loja.</p>
+          </div>
+        </header>
+        {achievements.error ? <div className="error-banner">{achievements.error}</div> : null}
+        <ul className="achievement-grid">
+          {achievements.achievements.map((achievement) => (
+            <li key={achievement.code} className={`achievement-card${achievement.unlocked ? ' is-unlocked' : ''}`}>
+              <div className="achievement-card__head">
+                <strong>{achievement.name}</strong>
+                {achievement.unlocked ? <span className="chip chip--open">Liberada</span> : <span className="muted-text">{achievement.progress}/{achievement.goal}</span>}
+              </div>
+              <span className="achievement-card__desc">{achievement.description}</span>
+              <div className="progress" role="progressbar" aria-label={`${achievement.name}: ${achievement.progress} de ${achievement.goal}`} aria-valuemin={0} aria-valuemax={achievement.goal} aria-valuenow={achievement.progress}>
+                <span style={{ width: `${progressPercent(achievement)}%` }} />
+              </div>
+            </li>
+          ))}
+        </ul>
+      </section>
+
       <section className="coin-ledger">
         <header>
           <div>
             <h2>Loja WDD</h2>
-            <p>Itens visuais comprados com WDD Coins.</p>
+            <p>Itens visuais comprados com WDD Coins. Itens de futebol são liberados por conquistas.</p>
           </div>
           <button type="button" onClick={store.load} disabled={store.loading}>
             {store.loading ? 'Carregando...' : 'Atualizar loja'}
@@ -207,6 +239,7 @@ export function CoinsPage({
                       key={item.id}
                       item={item}
                       owned={ownedItemCodes.has(item.code)}
+                      lock={getItemLock(item.unlockAchievement, achievements.achievements)}
                       availableBalance={availableBalance}
                       purchasing={store.purchasingItemId === item.id}
                       onPurchase={handlePurchase}

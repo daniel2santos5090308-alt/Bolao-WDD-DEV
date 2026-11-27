@@ -608,3 +608,21 @@ test('challengeRules: teto de 30%, limite por rodada e validacoes', async () => 
   assert.match(describeOutcome({ ...settled, status: 'expired', winnerId: null }, names), /a tempo/);
   assert.equal(describeOutcome({ ...settled, status: 'accepted', winnerId: null }, names), '');
 });
+
+/* ---------- Fase 12: conquistas ---------- */
+
+test('achievementRules: bloqueio do item mostra o que falta', async () => {
+  const { toAchievement, getItemLock, progressPercent } = await import('../src/services/achievementRules.ts');
+  const paredao = toAchievement({ code: 'zero_zero_3', name: 'Paredão', description: 'Acertar 3 empates 0x0', goal: 3, progress: 1, unlocked: false });
+  const matador = toAchievement({ code: 'challenges_won_3', name: 'Matador', description: 'Vencer 3 desafios', goal: 3, progress: 3, unlocked: true });
+  const list = [paredao, matador];
+
+  assert.equal(getItemLock(null, list), null);
+  assert.equal(getItemLock('challenges_won_3', list), null);
+  assert.equal(getItemLock('zero_zero_3', list)?.text, 'Paredão (Acertar 3 empates 0x0) · 1/3');
+  assert.equal(getItemLock('desconhecida', list)?.text, 'Liberado por uma conquista');
+  assert.equal(progressPercent(paredao), 33);
+  assert.equal(progressPercent(matador), 100);
+  assert.equal(toAchievement({ goal: 5, progress: 9 }).progress, 5);
+  assert.equal(toAchievement({ goal: 0, progress: -2 }).progress, 0);
+});

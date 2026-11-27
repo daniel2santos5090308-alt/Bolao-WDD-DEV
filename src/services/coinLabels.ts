@@ -4,7 +4,8 @@ export function getItemTypeLabel(type: string): string {
   const labels: Record<string, string> = {
     profile_frame: 'Moldura de perfil',
     match_card_skin: 'Visual do card de jogo',
-    profile_badge: 'Selo de perfil'
+    profile_badge: 'Selo de perfil',
+    profile_title: 'Título no perfil'
   };
 
   return labels[type] || type || 'Item';

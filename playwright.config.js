@@ -9,6 +9,7 @@ const baseURL = process.env.E2E_BASE_URL || `http://127.0.0.1:${port}`;
 
 module.exports = defineConfig({
   testDir: './tests/e2e',
+  globalSetup: require.resolve('./tests/e2e/global-setup.js'),
   fullyParallel: true,
   // No CI o Vite sobe frio a cada execucao: repete uma vez antes de reprovar.
   retries: process.env.CI ? 1 : 0,
