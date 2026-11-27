@@ -1,5 +1,33 @@
 # Release Notes
 
+## v3.11.0-dev - 2026-11-28
+
+Fase 12: conquistas que liberam itens de futebol na loja. Somente DEV; produção recebe na janela de 23–24/01/2027.
+
+### Conquistas (tela Coins)
+
+- Nova seção **Conquistas**, calculada pelo sistema com os dados do bolão (todas as temporadas), com barra de progresso:
+
+| Conquista | Meta | Libera |
+|---|---|---|
+| Matador | Vencer 3 desafios | Braçadeira de Capitão (selo) |
+| Artilheiro | Cravar 5 placares | Chuteira de Ouro (moldura) |
+| Craque da rodada | Ser o melhor da rodada 3 vezes | Camisa 10 (visual do card) |
+| Paredão | Acertar 3 empates 0x0 | Luva de Goleiro (selo) |
+| Provocador | Criar 10 desafios | Apito do Árbitro (título) |
+
+### Loja
+
+- Itens de futebol aparecem acinzentados com **"Libera com: Paredão (Acertar 3 empates 0x0) · 1/3"** e o botão **Bloqueado** até a conquista sair; depois, são comprados com WDD Coins como os outros.
+- O banco recusa a compra de item bloqueado mesmo se alguém tentar por fora da tela.
+- Temporada nova copia a regra de desbloqueio de cada item.
+
+### Testes
+
+- Banco do zero (local, Docker): 20 migrations e 91 testes SQL (`fase12_check.sql`: 10 verificações).
+- E2E: 48 testes (novo: item bloqueado até a conquista sair). 30 testes unitários.
+- E2E mais estável: o Vite é aquecido antes dos testes (`tests/e2e/global-setup.js`), acabando com as falhas por tempo nos primeiros testes de login.
+
 ## v3.10.0-dev - 2026-11-27
 
 Fase 11: desafios entre participantes valendo WDD Coins. Somente DEV; produção recebe na janela de 23–24/01/2027.
