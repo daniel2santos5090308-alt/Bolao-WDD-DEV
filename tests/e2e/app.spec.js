@@ -172,6 +172,43 @@ test.describe('participante', () => {
     await expect(other.getByText('Adquirido')).toHaveCount(0);
   });
 
+  test('desafia outro participante na rodada (teto de 30% conferido antes)', async ({ page, context }) => {
+    const state = await installMockSupabase(context, { loggedInAs: 'u1' });
+    await page.goto('/#/jogos');
+    const panel = page.getByLabel('Desafios da rodada');
+    await expect(panel.getByText('Nenhum desafio nesta rodada. Que tal provocar alguém?')).toBeVisible();
+
+    await panel.getByRole('button', { name: 'Desafiar' }).click();
+    await panel.getByLabel('Adversário').selectOption({ label: 'Bruno' });
+    await expect(panel.getByText('Até 39 (30% do seu saldo disponível)')).toBeVisible();
+
+    await panel.getByLabel('Valor (WDD Coins)').fill('50');
+    await panel.getByRole('button', { name: 'Enviar desafio' }).click();
+    await expect(panel.getByText('Valor acima do limite: até 30% do saldo disponível (39 WDD Coins).')).toBeVisible();
+    expect(state.calls.filter((call) => call.endsWith('/rpc/create_challenge'))).toHaveLength(0);
+
+    await panel.getByLabel('Valor (WDD Coins)').fill('30');
+    await panel.getByRole('button', { name: 'Enviar desafio' }).click();
+    await expect(panel.getByText('Desafio enviado para Bruno.', { exact: false })).toBeVisible();
+    await expect(panel.locator('.challenge-card', { hasText: 'Bruno' }).getByText('Aguardando resposta')).toBeVisible();
+    expect(state.challenges[0]).toMatchObject({ challenger_id: 'u1', opponent_id: 'u2', stake: 30, kind: 'round_duel', round_id: 'r3' });
+  });
+
+  test('desafiado vê o aviso no menu e aceita', async ({ page, context }) => {
+    const state = await installMockSupabase(context, { loggedInAs: 'u2' });
+    state.challenges.push({ id: 'ch-1', season_key: '2027', round_id: 'r3', kind: 'round_duel', challenger_id: 'u1', opponent_id: 'u2', stake: 30, match_id: null, status: 'pending', winner_id: null, result: {}, created_at: '2027-02-01T12:00:00Z' });
+    await page.goto('/#/jogos');
+    const nav = page.getByRole('navigation', { name: 'Navegação principal' }).filter({ visible: true }).first();
+    await expect(nav.getByRole('button', { name: 'Jogos, 1 desafio para você' })).toBeVisible();
+
+    const card = page.locator('.challenge-card', { hasText: 'Ana' });
+    await expect(card.getByText('Aguardando resposta')).toBeVisible();
+    await card.getByRole('button', { name: 'Aceitar' }).click();
+    await expect(card.getByText('Valendo')).toBeVisible();
+    expect(state.challenges[0].status).toBe('accepted');
+    await expect(nav.getByRole('button', { name: 'Jogos', exact: true })).toBeVisible();
+  });
+
   test('sair volta para o login', async ({ page, context }) => {
     await installMockSupabase(context, { loggedInAs: 'u1' });
     await page.goto('/#/perfil');

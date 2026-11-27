@@ -571,3 +571,40 @@ test('getOwnedItemCodes: item comprado em outra temporada conta como adquirido',
   assert.deepEqual([...owned].sort(), ['badge_cravador', 'frame_gold_goal']);
   assert.equal(getOwnedItemCodes([], items2028).size, 0);
 });
+
+/* ---------- Fase 11: desafios ---------- */
+
+test('challengeRules: teto de 30%, limite por rodada e validacoes', async () => {
+  const { maxStake, validateNewChallenge, countOpenInRound, pendingForMe, describeOutcome, toChallenge } = await import('../src/services/challengeRules.ts');
+  assert.equal(maxStake(1000), 300);
+  assert.equal(maxStake(130), 39);
+  assert.equal(maxStake(0), 0);
+
+  const base = { me: 'a', opponentId: 'b', stake: 100, availableBalance: 1000, openInRound: 0, roundOpen: true, kind: 'round_duel' as const, roundHasBonus: true };
+  assert.equal(validateNewChallenge(base), '');
+  assert.match(validateNewChallenge({ ...base, stake: 301 }), /até 30% .*300 WDD Coins/);
+  assert.match(validateNewChallenge({ ...base, stake: 0 }), /maior que zero/);
+  assert.match(validateNewChallenge({ ...base, stake: 10.5 }), /inteiro/);
+  assert.match(validateNewChallenge({ ...base, opponentId: '' }), /Escolha quem/);
+  assert.match(validateNewChallenge({ ...base, opponentId: 'a' }), /outro participante/);
+  assert.match(validateNewChallenge({ ...base, openInRound: 3 }), /Limite de 3/);
+  assert.match(validateNewChallenge({ ...base, roundOpen: false }), /já fecharam/);
+  assert.match(validateNewChallenge({ ...base, kind: 'bonus_duel', roundHasBonus: false }), /não tem jogo bônus/);
+
+  const make = (id: string, status: string, challenger: string, opponent: string, roundId = 'r1') =>
+    toChallenge({ id, season_key: '2027', round_id: roundId, kind: 'round_duel', challenger_id: challenger, opponent_id: opponent, stake: 100, status, created_at: '' });
+  const list = [
+    make('1', 'pending', 'a', 'b'), make('2', 'accepted', 'c', 'a'), make('3', 'declined', 'a', 'c'),
+    make('4', 'pending', 'a', 'b', 'r2'), make('5', 'pending', 'c', 'a')
+  ];
+  assert.equal(countOpenInRound(list, 'a', 'r1'), 3);
+  assert.deepEqual(pendingForMe(list, 'a').map((item) => item.id), ['5']);
+  assert.deepEqual(pendingForMe(list, 'b').map((item) => item.id), ['1', '4']);
+
+  const names = (id: string) => ({ a: 'Ana', b: 'Bruno' }[id] || '?');
+  const settled = toChallenge({ id: 'x', kind: 'round_duel', challenger_id: 'a', opponent_id: 'b', stake: 300, status: 'settled', winner_id: 'b' });
+  assert.equal(describeOutcome(settled, names), 'Bruno levou 600 WDD Coins.');
+  assert.match(describeOutcome({ ...settled, status: 'void', winnerId: null }, names), /Empate/);
+  assert.match(describeOutcome({ ...settled, status: 'expired', winnerId: null }, names), /a tempo/);
+  assert.equal(describeOutcome({ ...settled, status: 'accepted', winnerId: null }, names), '');
+});

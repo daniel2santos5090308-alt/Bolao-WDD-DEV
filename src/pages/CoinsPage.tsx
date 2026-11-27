@@ -46,9 +46,10 @@ function getTransactionTypeLabel(type: string): string {
     full_round_reward: 'Participação completa',
     admin_adjustment: 'Ajuste admin',
     purchase: 'Compra',
-    challenge_lock: 'Desafio bloqueado',
-    challenge_release: 'Desafio liberado',
+    challenge_lock: 'Desafio: Coins bloqueadas',
+    challenge_release: 'Desafio: Coins devolvidas',
     challenge_reward: 'Desafio ganho',
+    challenge_loss: 'Desafio perdido',
     reversal: 'Estorno',
     season_carry_in: 'Saldo trazido da temporada anterior',
     season_carry_out: 'Saldo levado para a nova temporada'
