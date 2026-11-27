@@ -7,6 +7,8 @@ import { MatchRow, type BetDraft } from '../components/MatchRow';
 import { RankingPanel } from '../components/RankingPanel';
 import { useBolaoData } from '../hooks/useBolaoData';
 import { useChallenges } from '../hooks/useChallenges';
+import { useCosmetics } from '../app/CosmeticsContext';
+import { colorOf, skinAppliesTo } from '../services/cosmetics';
 import { useRanking } from '../hooks/useRanking';
 import { getCurrentRoundId, getRoundNumber, isPostponedMatch } from '../services/matches';
 import { formatCountdown, formatDayLabel, formatShortDate, getKickoff, getMatchStatus, useNow } from '../services/matchTime';
@@ -176,6 +178,7 @@ export function DashboardPage({ currentUser, availableBalance, onNavigate }: Das
   }
 
   const { challenges } = useChallenges(data?.season?.key || '', data?.version);
+  const mySkin = useCosmetics(currentUser.id).skin;
   const { ranking: generalRanking, loading: generalLoading } = useRanking(null, data?.version);
   const { ranking: roundRanking, loading: roundLoading } = useRanking(selectedRoundId || null, data?.version);
   const roundLeaders = roundRanking.filter((item) => item.position === 1 && item.points > 0);
@@ -270,6 +273,7 @@ export function DashboardPage({ currentUser, availableBalance, onNavigate }: Das
                     draft={getDraft(match)}
                     dirty={isDirty(match)}
                     postponed={postponedIds.has(match.id)}
+                    skinColor={skinAppliesTo(mySkin, match) ? colorOf(mySkin) : ''}
                     bonusMultiplier={bonusMultiplier}
                     pointResult={pointResult}
                     onDraftChange={(next) => {

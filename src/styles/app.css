@@ -2375,3 +2375,131 @@ textarea {
   font-size: 0.8rem;
   font-weight: 600;
 }
+
+/* ---------- Visual dos participantes (Fase 13) ---------- */
+.player {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  min-width: 0;
+  vertical-align: middle;
+}
+
+.player__text {
+  display: grid;
+  min-width: 0;
+  line-height: 1.15;
+}
+
+.player__name {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  min-width: 0;
+}
+
+.player__title {
+  color: var(--gold);
+  font-size: 0.72rem;
+  font-weight: 600;
+  letter-spacing: 0.02em;
+}
+
+.player-avatar {
+  display: inline-grid;
+  flex: 0 0 auto;
+  place-items: center;
+  width: 26px;
+  height: 26px;
+  border-radius: 50%;
+  background: var(--surface-3);
+  color: var(--text-2);
+  font-size: 0.66rem;
+  font-weight: 700;
+}
+
+.player-avatar.has-frame {
+  box-shadow: 0 0 0 2px var(--frame-color, var(--gold)), 0 0 8px var(--frame-color, var(--gold));
+  color: var(--text);
+}
+
+.player--md .player-avatar {
+  width: 34px;
+  height: 34px;
+  font-size: 0.8rem;
+}
+
+.player--lg .player-avatar {
+  width: 52px;
+  height: 52px;
+  font-size: 1.1rem;
+}
+
+.player--lg .player-avatar.has-frame {
+  box-shadow: 0 0 0 3px var(--frame-color, var(--gold)), 0 0 14px var(--frame-color, var(--gold));
+}
+
+.player--lg .player__title {
+  font-size: 0.9rem;
+}
+
+.player-badge {
+  display: inline-grid;
+  flex: 0 0 auto;
+  place-items: center;
+  color: var(--badge-color, var(--gold));
+  font-size: 0.85em;
+}
+
+.player-badge img {
+  width: 1.1em;
+  height: 1.1em;
+  object-fit: contain;
+}
+
+.challenge-card__players {
+  display: inline-flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+}
+
+.match-row--skinned {
+  border-color: var(--skin-color);
+  background:
+    linear-gradient(135deg, color-mix(in srgb, var(--skin-color) 14%, transparent), transparent 60%),
+    var(--surface);
+  box-shadow: inset 4px 0 0 var(--skin-color);
+}
+
+.inventory-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.inventory-row > div:first-child {
+  display: grid;
+  min-width: 0;
+}
+
+.inventory-row.is-equipped strong {
+  color: var(--gold);
+}
+
+.inventory-row__actions {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.inventory-hint {
+  margin: 8px 0 0;
+  color: var(--muted);
+  font-size: 0.78rem;
+}
+
+.inventory-row .chip--open {
+  color: var(--ok);
+}

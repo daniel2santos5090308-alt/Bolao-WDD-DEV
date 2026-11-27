@@ -1,5 +1,6 @@
 import { useState } from 'react';
 import { useInstallPrompt } from '../hooks/useInstallPrompt';
+import { PlayerName } from '../components/PlayerName';
 import type { FormEvent } from 'react';
 import { updatePasswordWithCurrent } from '../services/auth';
 
@@ -50,7 +51,7 @@ export function ProfilePage({ currentUser }: ProfilePageProps) {
       <div className="section-hero">
         <div>
           <span className="eyebrow">Perfil</span>
-          <h1>{currentUser.name}</h1>
+          <h1><PlayerName userId={currentUser.id} name={currentUser.name} size="lg" /></h1>
           <p>Gerencie seus dados de acesso e acompanhe sua identidade no Bolão WDD.</p>
         </div>
       </div>

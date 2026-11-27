@@ -1,6 +1,7 @@
 import { formatCountdown, getKickoff, type MatchStatus } from '../services/matchTime';
 import { TeamBadge } from './TeamBadge';
 import { formatPoints } from '../services/scoring';
+import type { CSSProperties } from 'react';
 
 export interface BetDraft {
   home: string;
@@ -16,6 +17,8 @@ interface MatchRowProps {
   dirty: boolean;
   /** Jogo adiado: disputado bem depois das outras partidas da rodada. */
   postponed?: boolean;
+  /** Cor do visual de card equipado (Fase 13); '' = card padrão. */
+  skinColor?: string;
   bonusMultiplier: number;
   pointResult: MatchPointResult | null;
   onDraftChange(next: BetDraft): void;
@@ -60,7 +63,7 @@ function ScoreStepper({ value, label, onChange }: { value: string; label: string
   );
 }
 
-export function MatchRow({ match, status, now, savedBet, draft, dirty, postponed = false, bonusMultiplier, pointResult, onDraftChange }: MatchRowProps) {
+export function MatchRow({ match, status, now, savedBet, draft, dirty, postponed = false, skinColor = '', bonusMultiplier, pointResult, onDraftChange }: MatchRowProps) {
   const editable = status === 'open' || status === 'closing';
   const hasScore = match.score && match.score.home !== null && match.score.away !== null;
   const savedText = savedBet && savedBet.scoreHome !== null && savedBet.scoreAway !== null
@@ -68,7 +71,10 @@ export function MatchRow({ match, status, now, savedBet, draft, dirty, postponed
     : null;
 
   return (
-    <article className={`match-row match-row--${status}${match.isBonus ? ' match-row--bonus' : ''}${dirty ? ' is-dirty' : ''}`}>
+    <article
+      className={`match-row match-row--${status}${match.isBonus ? ' match-row--bonus' : ''}${dirty ? ' is-dirty' : ''}${skinColor ? ' match-row--skinned' : ''}`}
+      style={skinColor ? ({ '--skin-color': skinColor } as CSSProperties) : undefined}
+    >
       {match.isBonus ? (
         <div className="match-row__bonus">
           <i className="bi bi-star-fill" aria-hidden="true" /> Jogo bônus · pontos x{formatPoints(bonusMultiplier)}

@@ -1,4 +1,5 @@
 import { formatPoints } from '../services/scoring';
+import { PlayerName } from './PlayerName';
 
 interface RankingPanelProps {
   title: string;
@@ -43,7 +44,7 @@ export function RankingPanel({ title, tone, ranking, summary, currentUserId, loa
               >
                 <span className={`pos-badge${position === 1 ? ' pos-badge--leader' : ''}`}>{position}</span>
                 <span className="rank-row__name">
-                  {item.name}
+                  <PlayerName userId={item.id} name={item.name} showTitle={false} />
                   <RankingStats item={item} />
                 </span>
                 <span className="rank-row__points">{formatPoints(item.points)}<small>pts</small></span>

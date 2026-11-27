@@ -63,6 +63,7 @@ function createState() {
     passwordResets: [],
     userItems: [],
     challenges: [],
+    equipped: [],
     achievements: [
       { code: 'challenges_won_3', name: 'Matador', description: 'Vencer 3 desafios', goal: 3, progress: 0, unlocked: false, sort_order: 10 },
       { code: 'zero_zero_3', name: 'Paredão', description: 'Acertar 3 empates 0x0', goal: 3, progress: 1, unlocked: false, sort_order: 40 }
@@ -212,6 +213,23 @@ async function installMockSupabase(context, options = {}) {
     // Desafios (Fase 11)
     if (path === '/rest/v1/rpc/expire_overdue_challenges') return json(0);
     if (path === '/rest/v1/rpc/get_achievements') return json(state.achievements);
+
+    // Visual dos participantes (Fase 13)
+    if (path === '/rest/v1/rpc/get_equipped_cosmetics') return json(state.equipped);
+    if (path === '/rest/v1/rpc/equip_store_item' || path === '/rest/v1/rpc/unequip_store_item') {
+      const owned = state.userItems.find((entry) => entry.id === body.p_user_item_id);
+      if (!owned) return json({ message: 'Item não encontrado no seu inventário' }, 400);
+      const equip = path.endsWith('/equip_store_item');
+      if (equip) {
+        state.userItems.forEach((entry) => {
+          if (entry.user_id === owned.user_id && entry.item.item_type === owned.item.item_type) entry.is_equipped = false;
+        });
+      }
+      owned.is_equipped = equip;
+      state.equipped = state.equipped.filter((row) => !(row.user_id === owned.user_id && row.item_type === owned.item.item_type));
+      if (equip) state.equipped.push({ user_id: owned.user_id, item_type: owned.item.item_type, code: owned.item.code, name: owned.item.name, preview_value: owned.item.preview_value, rarity: owned.item.rarity });
+      return json(equip ? [{ user_item_id: owned.id, item_type: owned.item.item_type }] : null);
+    }
     if (path === '/rest/v1/rpc/create_challenge') {
       const created = {
         id: `ch-${state.challenges.length + 1}`, season_key: '2027', round_id: body.p_round_id, kind: body.p_kind,

@@ -13,6 +13,7 @@ import {
 } from '../services/challengeRules';
 import { cancelChallenge, createChallenge, respondChallenge } from '../services/challenges';
 import { getKickoff } from '../services/matchTime';
+import { PlayerName } from './PlayerName';
 
 interface ChallengesPanelProps {
   currentUser: BolaoUser;
@@ -40,10 +41,9 @@ export function ChallengesPanel({ currentUser, users, round, roundMatches, chall
   const [busy, setBusy] = useState(false);
   const [feedback, setFeedback] = useState<{ tone: 'ok' | 'error'; text: string } | null>(null);
 
-  const nameOf = useMemo(() => {
-    const names = new Map(users.map((user) => [user.id, user.name]));
-    return (userId: string) => (userId === currentUser.id ? 'Você' : names.get(userId) || 'Participante');
-  }, [users, currentUser.id]);
+  const names = useMemo(() => new Map(users.map((user) => [user.id, user.name])), [users]);
+  const fullNameOf = (userId: string) => names.get(userId) || (userId === currentUser.id ? currentUser.name : 'Participante');
+  const nameOf = (userId: string) => (userId === currentUser.id ? 'Você' : fullNameOf(userId));
 
   const roundChallenges = useMemo(
     () => (round ? challenges.filter((challenge) => challenge.roundId === round.id) : []),
@@ -136,7 +136,11 @@ export function ChallengesPanel({ currentUser, users, round, roundMatches, chall
             return (
               <li key={challenge.id} className={`challenge-card challenge-card--${challenge.status}${iAmOpponent || iAmChallenger ? ' is-mine' : ''}`}>
                 <div className="challenge-card__head">
-                  <strong>{nameOf(challenge.challengerId)} <span className="muted-text">x</span> {nameOf(challenge.opponentId)}</strong>
+                  <strong className="challenge-card__players">
+                    <PlayerName userId={challenge.challengerId} name={fullNameOf(challenge.challengerId)} label={nameOf(challenge.challengerId)} showTitle={false} />
+                    <span className="muted-text">x</span>
+                    <PlayerName userId={challenge.opponentId} name={fullNameOf(challenge.opponentId)} label={nameOf(challenge.opponentId)} showTitle={false} />
+                  </strong>
                   <span className={`chip ${isOpen(challenge) ? 'chip--open' : 'chip--locked'}`}>{STATUS_LABELS[challenge.status]}</span>
                 </div>
                 <div className="challenge-card__meta">

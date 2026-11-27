@@ -226,6 +226,40 @@ test.describe('participante', () => {
     await expect(page.locator('.store-item-card', { hasText: 'Luva de Goleiro' }).getByRole('button', { name: 'Comprar' })).toBeEnabled();
   });
 
+  test('ranking mostra moldura, selo e título de quem está usando', async ({ page, context }) => {
+    const state = await installMockSupabase(context, { loggedInAs: 'u1' });
+    state.equipped.push(
+      { user_id: 'u2', item_type: 'profile_frame', code: 'frame_golden_boot', name: 'Chuteira de Ouro', preview_value: '#f2c14e', rarity: 'epico' },
+      { user_id: 'u2', item_type: 'profile_badge', code: 'badge_goalkeeper_glove', name: 'Luva de Goleiro', preview_value: '#3fcf7f', rarity: 'raro' },
+      { user_id: 'u2', item_type: 'profile_title', code: 'title_referee_whistle', name: 'Apito do Árbitro', preview_value: '#b8c7bd', rarity: 'comum' }
+    );
+    await page.goto('/#/ranking');
+    const bruno = page.locator('.ranking-table tr', { hasText: 'Bruno' });
+    await expect(bruno.locator('.player-avatar.has-frame')).toBeVisible();
+    await expect(bruno.getByText('Selo: Luva de Goleiro')).toBeAttached();
+    await expect(bruno.locator('.player__title')).toHaveText('Provocador');
+    await expect(page.locator('.ranking-table tr', { hasText: 'Carla' }).locator('.player-avatar.has-frame')).toHaveCount(0);
+  });
+
+  test('inventário: usar item equipa e mostra no visual', async ({ page, context }) => {
+    const state = await installMockSupabase(context, { loggedInAs: 'u1' });
+    state.userItems.push(
+      { id: 'ui-1', user_id: 'u1', item_id: 'i1', season_key: '2027', purchased_at: '2027-02-01T12:00:00Z', is_equipped: false, item: { code: 'badge_cravador', name: 'Selo Cravador', item_type: 'profile_badge', preview_value: '/assets/store/cravador_de_placar_512.png', rarity: 'raro' } },
+      { id: 'ui-2', user_id: 'u1', item_id: 'i9', season_key: '2027', purchased_at: '2027-02-02T12:00:00Z', is_equipped: false, item: { code: 'card_shirt_10', name: 'Camisa 10', item_type: 'match_card_skin', preview_value: '#e5484d', rarity: 'epico' } }
+    );
+    await page.goto('/#/coins');
+    await page.getByRole('button', { name: 'Usar Selo Cravador' }).click();
+    await expect(page.getByText('Item em uso. Todos já veem no ranking e nos desafios.')).toBeVisible();
+    await expect(page.locator('.inventory-row', { hasText: 'Selo Cravador' }).getByText('Em uso')).toBeVisible();
+    expect(state.equipped).toEqual([expect.objectContaining({ user_id: 'u1', code: 'badge_cravador' })]);
+
+    await page.getByRole('button', { name: 'Usar Camisa 10' }).click();
+    await expect(page.locator('.inventory-row', { hasText: 'Camisa 10' }).getByText('Em uso')).toBeVisible();
+    await page.goto('/#/jogos');
+    await expect(page.locator('.match-row.match-row--skinned').first()).toBeVisible();
+    await expect(page.locator('.match-row')).toHaveCount(await page.locator('.match-row--skinned').count());
+  });
+
   test('sair volta para o login', async ({ page, context }) => {
     await installMockSupabase(context, { loggedInAs: 'u1' });
     await page.goto('/#/perfil');

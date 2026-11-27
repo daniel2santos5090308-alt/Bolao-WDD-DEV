@@ -23,6 +23,10 @@ export interface CoinUserItem {
   itemCode: string;
   /** Temporada em que foi comprado. */
   seasonKey: string;
+  itemName: string;
+  itemType: string;
+  previewValue: string;
+  rarity: string;
   purchasedAt: string;
   isEquipped: boolean;
 }
@@ -54,6 +58,10 @@ function mapUserItem(row: Record<string, unknown>): CoinUserItem {
     id: String(row.id),
     itemId: String(row.item_id || ''),
     itemCode: String(item.code || ''),
+    itemName: String(item.name || ''),
+    itemType: String(item.item_type || ''),
+    previewValue: String(item.preview_value || ''),
+    rarity: String(item.rarity || ''),
     seasonKey: String(row.season_key || ''),
     purchasedAt: String(row.purchased_at || ''),
     isEquipped: Boolean(row.is_equipped)
@@ -95,7 +103,7 @@ export function useCoinStore(userId: string, seasonKey: string) {
         // Itens sao permanentes: todas as temporadas, com o codigo do item.
         supabaseClient
           .from('coin_user_items')
-          .select('id, item_id, season_key, purchased_at, is_equipped, item:coin_store_items(code)')
+          .select('id, item_id, season_key, purchased_at, is_equipped, item:coin_store_items(code, name, item_type, preview_value, rarity)')
           .eq('user_id', userId)
           .order('purchased_at', { ascending: false })
       ]);
@@ -113,6 +121,25 @@ export function useCoinStore(userId: string, seasonKey: string) {
       setLoading(false);
     }
   }, [seasonKey, userId]);
+
+  /** Usar ou remover um item do inventario (Fase 13). */
+  const setEquipped = useCallback(async (userItemId: string, equip: boolean) => {
+    setError('');
+    setMessage('');
+    try {
+      const supabaseClient = requireSupabase();
+      const { error: rpcError } = equip
+        ? await supabaseClient.rpc('equip_store_item', { p_user_item_id: userItemId })
+        : await supabaseClient.rpc('unequip_store_item', { p_user_item_id: userItemId });
+      if (rpcError) throw rpcError;
+      window.dispatchEvent(new Event('bolao:cosmetics-changed'));
+      // Recarrega antes da mensagem: o load limpa as mensagens.
+      await load();
+      setMessage(equip ? 'Item em uso. Todos já veem no ranking e nos desafios.' : 'Item removido.');
+    } catch (err) {
+      setError(err instanceof Error ? err.message : 'Não foi possível alterar o item.');
+    }
+  }, [load]);
 
   const purchase = useCallback(async (item: CoinStoreItem) => {
     setPurchasingItemId(item.id);
@@ -150,6 +177,7 @@ export function useCoinStore(userId: string, seasonKey: string) {
     message,
     hasLoaded,
     load,
-    purchase
+    purchase,
+    setEquipped
   };
 }

@@ -253,17 +253,32 @@ export function CoinsPage({
               {store.inventory.length === 0 ? (
                 <p>Nenhum item adquirido ainda.</p>
               ) : (
+                <>
                 <div className="inventory-list">
                   {store.inventory.map((inventoryItem) => {
                     const item = store.items.find((storeItem) => storeItem.id === inventoryItem.itemId);
+                    const name = inventoryItem.itemName || item?.name || 'Item adquirido';
+                    const type = inventoryItem.itemType || item?.itemType || '';
                     return (
-                      <div key={inventoryItem.id} className="inventory-row">
-                        <strong>{item?.name || 'Item adquirido'}</strong>
-                        <span>{item ? getItemTypeLabel(item.itemType) : 'Inventário'}</span>
+                      <div key={inventoryItem.id} className={`inventory-row${inventoryItem.isEquipped ? ' is-equipped' : ''}`}>
+                        <div>
+                          <strong>{name}</strong>
+                          <span>{type ? getItemTypeLabel(type) : 'Inventário'}</span>
+                        </div>
+                        {inventoryItem.isEquipped ? (
+                          <div className="inventory-row__actions">
+                            <span className="chip chip--open">Em uso</span>
+                            <button type="button" onClick={() => store.setEquipped(inventoryItem.id, false)} aria-label={`Remover ${name}`}>Remover</button>
+                          </div>
+                        ) : (
+                          <button type="button" onClick={() => store.setEquipped(inventoryItem.id, true)} aria-label={`Usar ${name}`}>Usar</button>
+                        )}
                       </div>
                     );
                   })}
                 </div>
+                <p className="inventory-hint">Um item por espaço: moldura, selo, título e visual do card. Usar um item troca o anterior do mesmo espaço.</p>
+                </>
               )}
             </aside>
           </div>
