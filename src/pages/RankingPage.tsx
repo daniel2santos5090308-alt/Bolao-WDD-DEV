@@ -1,5 +1,6 @@
 import { useMemo, useState } from 'react';
 import { DetailsModal } from '../components/DetailsModal';
+import { PlayerName } from '../components/PlayerName';
 import { RaceChart } from '../components/RaceChart';
 import { RankingStats } from '../components/RankingPanel';
 import { useBolaoData } from '../hooks/useBolaoData';
@@ -77,7 +78,7 @@ export function RankingPage({ currentUser }: RankingPageProps) {
           {podium.map((item) => (
             <button type="button" key={item.id} className={`podium__card podium__card--${item.position}`} onClick={() => setDetailsUser(item)}>
               <span className="podium__pos">{item.position}º</span>
-              <strong className="podium__name">{item.name}</strong>
+              <strong className="podium__name"><PlayerName userId={item.id} name={item.name} size="md" /></strong>
               <span className="podium__points">{formatPoints(item.points)} <small>pts</small></span>
               <RankingStats item={item} />
             </button>
@@ -111,7 +112,7 @@ export function RankingPage({ currentUser }: RankingPageProps) {
                     <td className="num"><span className={`pos-badge${position === 1 ? ' pos-badge--leader' : ''}`}>{position}</span></td>
                     {scope === 'season' ? <td className="num"><Movement delta={getDelta(item.id)} /></td> : null}
                     <td>
-                      <button type="button" className="link-button" onClick={() => setDetailsUser(item)}>{item.name}</button>
+                      <button type="button" className="link-button" onClick={() => setDetailsUser(item)}><PlayerName userId={item.id} name={item.name} /></button>
                     </td>
                     <td className="num strong">{formatPoints(item.points)}</td>
                     <td className="num">{item.exactHits}</td>

@@ -1,5 +1,32 @@
 # Release Notes
 
+## v3.12.0-dev - 2026-11-29
+
+Fase 13: equipar itens e personalizar o perfil. Somente DEV; produção recebe na janela de 23–24/01/2027.
+
+### Usar os itens (tela Coins → Meu inventário)
+
+- Cada item comprado tem **Usar** e **Remover**; o que está em uso aparece como **Em uso**. Itens de qualquer temporada aparecem no inventário.
+- Quatro espaços, um item em cada: **moldura** (anel no avatar), **selo** (ao lado do nome), **título** (embaixo do nome, ex.: "Provocador") e **visual do card** (nos seus cards de jogo). Usar um item troca o anterior do mesmo espaço.
+
+### Onde aparece
+
+- **Ranking**: pódio, tabela e painéis laterais da tela Jogos mostram avatar com moldura, selo e título.
+- **Desafios da rodada**: os dois participantes com avatar e selo.
+- **Perfil**: avatar grande com moldura, selo e título.
+- **Jogos**: o visual do card colore os seus cards (o "Card Bônus Iluminado" vale só para jogos bônus).
+- Uma única leitura traz o visual de todos; participante desativado não aparece.
+
+### Banco de dados
+
+- `20261129100000_equip_items.sql` (pendente no DEV): `equip_store_item`, `unequip_store_item` e `get_equipped_cosmetics`.
+- Teste `supabase/tests/fase13_check.sql` (9 verificações): um item por espaço, outro participante não equipa nem altera o inventário alheio, desativado some.
+
+### Testes
+
+- Banco do zero (local, Docker): 21 migrations e 100 testes SQL.
+- E2E: 52 testes (novos: ranking com moldura/selo/título; usar item no inventário e visual do card). 31 testes unitários.
+
 ## v3.11.0-dev - 2026-11-28
 
 Fase 12: conquistas que liberam itens de futebol na loja. Somente DEV; produção recebe na janela de 23–24/01/2027.

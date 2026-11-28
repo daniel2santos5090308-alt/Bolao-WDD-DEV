@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from 'react';
 import { AppShell } from '../components/AppShell';
+import { CosmeticsProvider } from './CosmeticsContext';
 import { appRoutes, parseRouteFromHash, type AppRoute } from './routes';
 import { AdminPage } from '../pages/AdminPage';
 import { CoinsPage } from '../pages/CoinsPage';
@@ -86,6 +87,7 @@ export function App() {
   }
 
   return (
+    <CosmeticsProvider enabled>
     <AppShell
       currentUser={currentUser}
       seasonName={season?.name || ''}
@@ -121,5 +123,6 @@ export function App() {
         <DashboardPage currentUser={currentUser} availableBalance={coinWallet.availableBalance} onNavigate={handleNavigate} />
       )}
     </AppShell>
+    </CosmeticsProvider>
   );
 }

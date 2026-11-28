@@ -626,3 +626,29 @@ test('achievementRules: bloqueio do item mostra o que falta', async () => {
   assert.equal(toAchievement({ goal: 5, progress: 9 }).progress, 5);
   assert.equal(toAchievement({ goal: 0, progress: -2 }).progress, 0);
 });
+
+/* ---------- Fase 13: visual dos participantes ---------- */
+
+test('cosmetics: espacos, titulo, cor e visual do card', async () => {
+  const { groupCosmetics, titleText, colorOf, skinAppliesTo, initialsOf, slotOf } = await import('../src/services/cosmetics.ts');
+  const byUser = groupCosmetics([
+    { user_id: 'u1', item_type: 'profile_frame', code: 'frame_golden_boot', name: 'Chuteira de Ouro', preview_value: '#f2c14e', rarity: 'epico' },
+    { user_id: 'u1', item_type: 'profile_badge', code: 'badge_cravador', name: 'Selo Cravador', preview_value: '/assets/store/cravador.png', rarity: 'raro' },
+    { user_id: 'u1', item_type: 'profile_title', code: 'title_referee_whistle', name: 'Apito do Árbitro', preview_value: '#b8c7bd', rarity: 'comum' },
+    { user_id: 'u2', item_type: 'match_card_skin', code: 'card_bonus_glow', name: 'Card Bônus Iluminado', preview_value: '#f59e0b', rarity: 'epico' },
+    { user_id: 'u3', item_type: 'desconhecido', code: 'x', name: 'X', preview_value: '', rarity: '' }
+  ]);
+  assert.deepEqual(Object.keys(byUser).sort(), ['u1', 'u2']);
+  assert.equal(byUser.u1.frame?.name, 'Chuteira de Ouro');
+  assert.equal(titleText(byUser.u1.title), 'Provocador');
+  assert.equal(titleText(undefined), '');
+  assert.equal(colorOf(byUser.u1.frame), '#f2c14e');
+  assert.equal(colorOf(byUser.u1.badge), '');
+  assert.equal(skinAppliesTo(byUser.u2.skin, { isBonus: false }), false);
+  assert.equal(skinAppliesTo(byUser.u2.skin, { isBonus: true }), true);
+  assert.equal(skinAppliesTo({ itemType: 'match_card_skin', code: 'card_shirt_10', name: 'Camisa 10', previewValue: '#e5484d', rarity: 'epico' }, { isBonus: false }), true);
+  assert.equal(initialsOf('Ana Paula Souza'), 'AS');
+  assert.equal(initialsOf('Bruno'), 'BR');
+  assert.equal(slotOf('profile_badge'), 'badge');
+  assert.equal(slotOf('qualquer'), null);
+});
