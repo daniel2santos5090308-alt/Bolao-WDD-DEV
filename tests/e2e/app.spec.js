@@ -143,6 +143,28 @@ test.describe('participante', () => {
     for (const box of boxes) expect(box.height, `${box.text} quebrou em mais de uma linha`).toBeLessThan(box.lineHeight * 1.5);
   });
 
+  test('jogo fechado mostra os palpites da galera', async ({ page, context }) => {
+    const state = await installMockSupabase(context, { loggedInAs: 'u1' });
+    // Rodada 2 ja encerrada (r2m0: 2 x 1, jogo bonus)
+    state.savedBets.push(
+      { user_id: 'u2', match_id: 'r2m0', pick: 'home', score_home: 2, score_away: 1 },
+      { user_id: 'u3', match_id: 'r2m0', pick: 'draw', score_home: 0, score_away: 0 }
+    );
+    await page.goto('/#/jogos');
+    await expect(page.getByRole('heading', { name: 'Rodada 3' })).toBeVisible();
+    await expect(page.locator('.match-row__others')).toHaveCount(0);
+
+    await page.getByRole('button', { name: 'Rodada anterior' }).click();
+    await expect(page.getByRole('heading', { name: 'Rodada 2' })).toBeVisible();
+    const others = page.locator('.match-row__others').first();
+    await others.getByText('Palpites da galera (2)').click();
+    const bruno = others.locator('li', { hasText: 'Bruno' });
+    await expect(bruno.getByText('2 x 1')).toBeVisible();
+    await expect(bruno.getByText('Cravada')).toBeVisible();
+    await expect(others.locator('li', { hasText: 'Carla' }).getByText('0 x 0')).toBeVisible();
+    await expect(others.locator('li').first()).toContainText('Bruno');
+  });
+
   test('ranking mostra a ordem do banco', async ({ page, context }) => {
     await installMockSupabase(context, { loggedInAs: 'u1' });
     await page.goto('/#/ranking');

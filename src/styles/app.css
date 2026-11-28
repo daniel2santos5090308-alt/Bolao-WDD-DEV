@@ -568,7 +568,8 @@ textarea {
   grid-template-columns: 128px minmax(0, 1fr) 96px;
   grid-template-areas:
     "bonus bonus bonus"
-    "meta teams outcome";
+    "meta teams outcome"
+    "others others others";
   align-items: center;
   gap: 4px 12px;
   border: 1px solid var(--line);
@@ -1913,7 +1914,8 @@ textarea {
     grid-template-areas:
       "bonus bonus"
       "meta outcome"
-      "teams teams";
+      "teams teams"
+      "others others";
     padding: 10px 12px;
   }
 
@@ -2671,4 +2673,57 @@ textarea {
 .highlight-card__value {
   color: var(--text-2);
   font-size: 0.86rem;
+}
+
+/* ---------- Palpites da galera no card do jogo ---------- */
+.match-row__others {
+  grid-area: others;
+  margin-top: 6px;
+  border-top: 1px solid var(--line);
+  padding-top: 8px;
+}
+
+.match-row__others summary {
+  cursor: pointer;
+  color: var(--text-2);
+  font-size: 0.84rem;
+  font-weight: 600;
+}
+
+.match-row__others ul {
+  display: grid;
+  gap: 6px;
+  margin: 8px 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+.match-row__others li {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto auto;
+  align-items: center;
+  gap: 10px;
+}
+
+.match-row__others-score {
+  font-family: var(--font-display);
+  font-size: 1.05rem;
+}
+
+.match-row__others-points {
+  display: grid;
+  justify-items: end;
+  min-width: 64px;
+  color: var(--muted);
+  font-weight: 700;
+}
+
+.match-row__others-points.is-hit {
+  color: var(--ok);
+}
+
+.match-row__others-points small {
+  color: var(--muted);
+  font-size: 0.7rem;
+  font-weight: 600;
 }
