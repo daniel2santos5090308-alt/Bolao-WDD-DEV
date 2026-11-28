@@ -206,7 +206,9 @@ function FavoriteTeamField({ userId }: { userId: string }) {
       window.dispatchEvent(new Event(COSMETICS_CHANGED_EVENT));
       setFeedback({ tone: 'ok', text: next ? `${next} é o seu time. O escudo já aparece no seu avatar.` : 'Time removido: o avatar volta para as iniciais.' });
     } catch (err) {
-      setFeedback({ tone: 'error', text: err instanceof Error ? err.message : 'Não foi possível salvar o time.' });
+      // Erros do Supabase chegam como objeto com "message" (nao como Error).
+      const message = err && typeof err === 'object' && 'message' in err ? String((err as { message: unknown }).message) : '';
+      setFeedback({ tone: 'error', text: message ? `Não foi possível salvar o time: ${message}` : 'Não foi possível salvar o time.' });
     } finally {
       setSaving(false);
     }
