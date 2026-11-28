@@ -1,5 +1,19 @@
 # Release Notes
 
+## v3.15.0-dev - 2026-11-28
+
+Ajuste dos testes de homologação: palpites dos outros participantes no card do jogo. Somente DEV; sem migration.
+
+### Palpites da galera (tela Jogos)
+
+- Quando o jogo começa (card **Fechado**) ou termina (**Encerrado**), o card ganha **Palpites da galera (N)**, recolhido para não alongar a tela. Aberto, mostra cada participante com o visual dele e o placar que apostou; com o jogo encerrado, também os pontos ("+20 Cravada", "+14 Na trave", "0 Errou"), do maior para o menor.
+- Antes do jogo começar nada aparece: o próprio banco só revela o palpite dos outros depois do início (mesma regra do extrato).
+- Uma leitura por rodada, só quando a rodada já tem jogo fechado, e de novo quando os dados mudam.
+
+### Testes
+
+- E2E: 62 testes (novo: palpites da galera em jogo encerrado e nada nos jogos abertos). 33 testes unitários.
+
 ## v3.14.0-dev - 2026-11-30
 
 Fase 15: destaques da temporada no Ranking. Última fase de desenvolvimento do plano (a Fase 16, login Google, saiu do plano em 30/11). Somente DEV; sem migration.

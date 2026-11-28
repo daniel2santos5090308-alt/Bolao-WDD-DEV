@@ -3,10 +3,11 @@ import type { AppRoute } from '../app/routes';
 import { ChallengesPanel } from '../components/ChallengesPanel';
 import { DetailsModal } from '../components/DetailsModal';
 import { EmptyState } from '../components/EmptyState';
-import { MatchRow, type BetDraft } from '../components/MatchRow';
+import { MatchRow, type BetDraft, type OtherBet } from '../components/MatchRow';
 import { RankingPanel } from '../components/RankingPanel';
 import { useBolaoData } from '../hooks/useBolaoData';
 import { useChallenges } from '../hooks/useChallenges';
+import { useRoundBets } from '../hooks/useRoundBets';
 import { useCosmetics } from '../app/CosmeticsContext';
 import { colorOf, skinAppliesTo } from '../services/cosmetics';
 import { useRanking } from '../hooks/useRanking';
@@ -179,6 +180,27 @@ export function DashboardPage({ currentUser, availableBalance, onNavigate }: Das
 
   const { challenges } = useChallenges(data?.season?.key || '', data?.version);
   const mySkin = useCosmetics(currentUser.id).skin;
+
+  // Palpites da galera: so busca quando a rodada ja tem jogo fechado (o banco esconde os futuros).
+  const hasClosedMatch = roundMatches.some((match) => {
+    const status = getMatchStatus(match, now);
+    return status === 'locked' || status === 'finished';
+  });
+  const roundBets = useRoundBets(selectedRoundId, data?.version, hasClosedMatch);
+  const userNames = useMemo(() => new Map((data?.users || []).map((user) => [user.id, user.name])), [data?.users]);
+  function othersBetsFor(match: BolaoMatch): OtherBet[] {
+    const settings = data ? getScoringSettings(data) : null;
+    return (roundBets[match.id] || [])
+      .filter((bet) => bet.userId !== currentUser.id)
+      .map((bet) => ({
+        userId: bet.userId,
+        name: userNames.get(bet.userId) || 'Participante',
+        scoreHome: Number(bet.scoreHome),
+        scoreAway: Number(bet.scoreAway),
+        result: match.result && settings ? calculateMatchPoints(match, bet, settings) : null
+      }))
+      .sort((a, b) => (b.result?.points ?? 0) - (a.result?.points ?? 0) || a.name.localeCompare(b.name, 'pt-BR'));
+  }
   const { ranking: generalRanking, loading: generalLoading } = useRanking(null, data?.version);
   const { ranking: roundRanking, loading: roundLoading } = useRanking(selectedRoundId || null, data?.version);
   const roundLeaders = roundRanking.filter((item) => item.position === 1 && item.points > 0);
@@ -274,6 +296,7 @@ export function DashboardPage({ currentUser, availableBalance, onNavigate }: Das
                     dirty={isDirty(match)}
                     postponed={postponedIds.has(match.id)}
                     skinColor={skinAppliesTo(mySkin, match) ? colorOf(mySkin) : ''}
+                    othersBets={status === 'locked' || status === 'finished' ? othersBetsFor(match) : []}
                     bonusMultiplier={bonusMultiplier}
                     pointResult={pointResult}
                     onDraftChange={(next) => {

@@ -2,6 +2,17 @@ import { formatCountdown, getKickoff, type MatchStatus } from '../services/match
 import { TeamBadge } from './TeamBadge';
 import { formatPoints } from '../services/scoring';
 import type { CSSProperties } from 'react';
+import { PlayerName } from './PlayerName';
+
+/** Palpite de outro participante, ja revelado (jogo comecou). */
+export interface OtherBet {
+  userId: string;
+  name: string;
+  scoreHome: number;
+  scoreAway: number;
+  /** Pontos quando o jogo ja terminou. */
+  result: MatchPointResult | null;
+}
 
 export interface BetDraft {
   home: string;
@@ -19,6 +30,8 @@ interface MatchRowProps {
   postponed?: boolean;
   /** Cor do visual de card equipado (Fase 13); '' = card padrão. */
   skinColor?: string;
+  /** Palpites dos outros participantes (so jogos fechados ou encerrados). */
+  othersBets?: OtherBet[];
   bonusMultiplier: number;
   pointResult: MatchPointResult | null;
   onDraftChange(next: BetDraft): void;
@@ -63,7 +76,7 @@ function ScoreStepper({ value, label, onChange }: { value: string; label: string
   );
 }
 
-export function MatchRow({ match, status, now, savedBet, draft, dirty, postponed = false, skinColor = '', bonusMultiplier, pointResult, onDraftChange }: MatchRowProps) {
+export function MatchRow({ match, status, now, savedBet, draft, dirty, postponed = false, skinColor = '', othersBets = [], bonusMultiplier, pointResult, onDraftChange }: MatchRowProps) {
   const editable = status === 'open' || status === 'closing';
   const hasScore = match.score && match.score.home !== null && match.score.away !== null;
   const savedText = savedBet && savedBet.scoreHome !== null && savedBet.scoreAway !== null
@@ -126,6 +139,25 @@ export function MatchRow({ match, status, now, savedBet, draft, dirty, postponed
           <span className="outcome outcome--waiting">Aguardando</span>
         )}
       </div>
+      {!editable && othersBets.length ? (
+        <details className="match-row__others">
+          <summary>Palpites da galera ({othersBets.length})</summary>
+          <ul>
+            {othersBets.map((bet) => (
+              <li key={bet.userId}>
+                <PlayerName userId={bet.userId} name={bet.name} showTitle={false} />
+                <span className="match-row__others-score">{bet.scoreHome} x {bet.scoreAway}</span>
+                {bet.result ? (
+                  <span className={`match-row__others-points${bet.result.isHit ? ' is-hit' : ''}`}>
+                    {bet.result.points > 0 ? '+' : ''}{formatPoints(bet.result.points)}
+                    <small>{bet.result.label === 'Placar exato' ? 'Cravada' : bet.result.label}</small>
+                  </span>
+                ) : null}
+              </li>
+            ))}
+          </ul>
+        </details>
+      ) : null}
     </article>
   );
 }
