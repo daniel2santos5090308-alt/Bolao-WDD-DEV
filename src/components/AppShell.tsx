@@ -7,6 +7,8 @@ interface AppShellProps {
   currentUser: BolaoUser;
   /** Nome da temporada ativa, por exemplo "Brasileirão 2027". */
   seasonName: string;
+  /** Desafios esperando a resposta do participante (aviso no menu Jogos). */
+  challengeInbox?: number;
   activeRoute: AppRoute;
   coinBalance: number;
   coinLoading?: boolean;
@@ -14,7 +16,7 @@ interface AppShellProps {
   onLogout(): void | Promise<void>;
 }
 
-export function AppShell({ children, currentUser, seasonName, activeRoute, coinBalance, coinLoading = false, onNavigate, onLogout }: AppShellProps) {
+export function AppShell({ children, currentUser, seasonName, challengeInbox = 0, activeRoute, coinBalance, coinLoading = false, onNavigate, onLogout }: AppShellProps) {
   const isAdmin = currentUser.role === 'admin';
   const visibleRoutes = appRoutes.filter((route) => !route.adminOnly || isAdmin);
   const updateAvailable = useAppUpdate();
@@ -38,9 +40,11 @@ export function AppShell({ children, currentUser, seasonName, activeRoute, coinB
               className={route.id === activeRoute ? 'is-active' : ''}
               aria-current={route.id === activeRoute ? 'page' : undefined}
               onClick={() => onNavigate(route.id)}
+              aria-label={route.id === 'jogos' && challengeInbox ? `${route.label}, ${challengeInbox} ${challengeInbox === 1 ? 'desafio' : 'desafios'} para você` : undefined}
             >
               <i className={`bi ${route.icon}`} aria-hidden="true" />
               {route.label}
+              {route.id === 'jogos' && challengeInbox ? <span className="nav-badge" aria-hidden="true">{challengeInbox}</span> : null}
             </button>
           ))}
         </nav>
@@ -78,9 +82,11 @@ export function AppShell({ children, currentUser, seasonName, activeRoute, coinB
             className={route.id === activeRoute ? 'is-active' : ''}
             aria-current={route.id === activeRoute ? 'page' : undefined}
             onClick={() => onNavigate(route.id)}
+            aria-label={route.id === 'jogos' && challengeInbox ? `${route.label}, ${challengeInbox} ${challengeInbox === 1 ? 'desafio' : 'desafios'} para você` : undefined}
           >
             <i className={`bi ${route.icon}`} aria-hidden="true" />
             <span>{route.label}</span>
+            {route.id === 'jogos' && challengeInbox ? <span className="nav-badge" aria-hidden="true">{challengeInbox}</span> : null}
           </button>
         ))}
       </nav>

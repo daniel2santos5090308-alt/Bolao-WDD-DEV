@@ -1,5 +1,37 @@
 # Release Notes
 
+## v3.10.0-dev - 2026-11-27
+
+Fase 11: desafios entre participantes valendo WDD Coins. Somente DEV; produção recebe na janela de 23–24/01/2027.
+
+### Desafios da rodada (tela Jogos)
+
+- Painel **Desafios da rodada**, visível para todos: quem desafiou quem, tipo, valor e situação ("Aguardando resposta", "Valendo", "Encerrado"…).
+- Três tipos, resolvidos pelo sistema com os dados do bolão:
+  - **Duelo da rodada**: quem fizer mais pontos na rodada. Empate devolve.
+  - **Termino em 1º**: o desafiante aposta que termina a rodada em 1º (1º dividido vale); o desafiado fica com o contra.
+  - **Duelo no jogo bônus**: quem chegar mais perto do placar do jogo bônus. Empate (ou ninguém apostou) devolve.
+- **Desafiar**: escolhe adversário, tipo e valor; as Coins ficam bloqueadas até a resposta. O desafiado **aceita** (bloqueia as dele) ou **recusa** (devolve). Quem criou pode **cancelar** enquanto ninguém respondeu.
+- Aviso no menu **Jogos** com o número de desafios esperando sua resposta.
+- Vencedor leva o dobro do valor. Tudo no extrato: "Desafio: Coins bloqueadas", "Desafio: Coins devolvidas", "Desafio ganho", "Desafio perdido".
+
+### Regras (padrões de 16/11, ajustáveis)
+
+- Prazo: até o primeiro jogo da rodada (horário de Brasília). Pendentes que passam do prazo expiram e devolvem as Coins.
+- Valor até **30% do saldo disponível**, para quem cria e para quem aceita. Até **3 desafios abertos** por participante na rodada. Sem taxa da casa. Admin não participa.
+- **Liquidação automática** quando o admin processa a rodada em WDD Coins (mesma transação).
+- Cuidados: ative uma temporada nova só depois de processar a última rodada da anterior; rodada com desafio não pode ser excluída.
+
+### Banco de dados
+
+- `20261127100000_challenges.sql` (pendente no DEV): tabela `coin_challenges`, funções `create_challenge`, `respond_challenge`, `cancel_challenge`, `expire_overdue_challenges` e a liquidação interna; tipo de lançamento `challenge_loss`.
+- Teste `supabase/tests/fase11_check.sql` (16 verificações): teto, limite, prazo, permissões, recusar, cancelar, expirar, empate e liquidação com saldo líquido somando zero.
+
+### Testes
+
+- Banco do zero (local, Docker): 19 migrations e 81 testes SQL.
+- E2E: 46 testes (novos: criar desafio com teto conferido antes de enviar; desafiado vê o aviso e aceita). 29 testes unitários (novo: regras de desafio).
+
 ## v3.9.0-dev - 2026-11-17
 
 Fase 10: WDD Coins contínuas e itens permanentes (decisão de 16/11). Primeira fase do Bloco B, que prepara os desafios entre participantes. Somente DEV; produção recebe na janela de 23–24/01/2027.

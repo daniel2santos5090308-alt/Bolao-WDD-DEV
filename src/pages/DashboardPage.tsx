@@ -1,10 +1,12 @@
 import { useEffect, useMemo, useState } from 'react';
 import type { AppRoute } from '../app/routes';
+import { ChallengesPanel } from '../components/ChallengesPanel';
 import { DetailsModal } from '../components/DetailsModal';
 import { EmptyState } from '../components/EmptyState';
 import { MatchRow, type BetDraft } from '../components/MatchRow';
 import { RankingPanel } from '../components/RankingPanel';
 import { useBolaoData } from '../hooks/useBolaoData';
+import { useChallenges } from '../hooks/useChallenges';
 import { useRanking } from '../hooks/useRanking';
 import { getCurrentRoundId, getRoundNumber, isPostponedMatch } from '../services/matches';
 import { formatCountdown, formatDayLabel, formatShortDate, getKickoff, getMatchStatus, useNow } from '../services/matchTime';
@@ -14,6 +16,8 @@ import { setUnsavedCount, unsavedMessage } from '../services/unsavedChanges';
 
 interface DashboardPageProps {
   currentUser: BolaoUser;
+  /** Saldo disponivel de WDD Coins (teto dos desafios). */
+  availableBalance: number;
   onNavigate(route: AppRoute): void;
 }
 
@@ -28,7 +32,7 @@ function draftFromBet(bet: BolaoBet | null | undefined): BetDraft {
   };
 }
 
-export function DashboardPage({ currentUser, onNavigate }: DashboardPageProps) {
+export function DashboardPage({ currentUser, availableBalance, onNavigate }: DashboardPageProps) {
   const { data, loading, error, lastLoadedAt, refresh, reload } = useBolaoData();
   const now = useNow(30000);
   const [selectedRoundId, setSelectedRoundId] = useState('');
@@ -171,6 +175,7 @@ export function DashboardPage({ currentUser, onNavigate }: DashboardPageProps) {
     }
   }
 
+  const { challenges } = useChallenges(data?.season?.key || '', data?.version);
   const { ranking: generalRanking, loading: generalLoading } = useRanking(null, data?.version);
   const { ranking: roundRanking, loading: roundLoading } = useRanking(selectedRoundId || null, data?.version);
   const roundLeaders = roundRanking.filter((item) => item.position === 1 && item.points > 0);
@@ -294,6 +299,15 @@ export function DashboardPage({ currentUser, onNavigate }: DashboardPageProps) {
         </section>
 
         <aside className="side-stack">
+          <ChallengesPanel
+            currentUser={currentUser}
+            users={data?.users || []}
+            round={round}
+            roundMatches={roundMatches}
+            challenges={challenges}
+            availableBalance={availableBalance}
+            now={now}
+          />
           <RankingPanel
             title="Ranking da rodada"
             tone="round"

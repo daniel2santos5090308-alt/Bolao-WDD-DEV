@@ -552,7 +552,7 @@ export function AdminPage() {
       const { data: rewards, error: rpcError } = await supabaseClient.rpc('process_round_coin_rewards', { p_round_id: selectedRewardRoundId, p_season_key: coins.seasonKey });
       if (rpcError) throw rpcError;
       const total = ((rewards || []) as Array<{ reward_amount?: number | string }>).reduce((sum, row) => sum + Number(row.reward_amount || 0), 0);
-      notify(`Rodada processada: ${(rewards || []).length} lançamentos e ${total} WDD Coins creditadas.`);
+      notify(`Rodada processada: ${(rewards || []).length} lançamentos e ${total} WDD Coins creditadas. Os desafios da rodada foram liquidados.`);
       await loadCoinAdminData();
     } catch (err) {
       fail(getErrorMessage(err, 'Não foi possível processar a rodada.'));

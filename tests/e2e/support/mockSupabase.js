@@ -62,6 +62,7 @@ function createState() {
     users: users.map((user) => ({ ...user, active: true })),
     passwordResets: [],
     userItems: [],
+    challenges: [],
     seasons: [
       { key: '2026', name: 'Brasileirão 2026', starts_on: null, ends_on: '2026-12-06', is_active: false },
       { key: '2027', name: 'Brasileirão 2027', starts_on: '2027-01-27', ends_on: null, is_active: true }
@@ -203,6 +204,28 @@ async function installMockSupabase(context, options = {}) {
     }
     if (path === '/rest/v1/rpc/initialize_coin_wallets_for_season') return json([]);
 
+    // Desafios (Fase 11)
+    if (path === '/rest/v1/rpc/expire_overdue_challenges') return json(0);
+    if (path === '/rest/v1/rpc/create_challenge') {
+      const created = {
+        id: `ch-${state.challenges.length + 1}`, season_key: '2027', round_id: body.p_round_id, kind: body.p_kind,
+        challenger_id: currentUserId, opponent_id: body.p_opponent_id, stake: body.p_stake, match_id: null,
+        status: 'pending', winner_id: null, result: {}, created_at: new Date().toISOString()
+      };
+      state.challenges.unshift(created);
+      return json(created);
+    }
+    if (path === '/rest/v1/rpc/respond_challenge' || path === '/rest/v1/rpc/cancel_challenge') {
+      const target = state.challenges.find((challenge) => challenge.id === body.p_challenge_id);
+      if (!target) return json({ message: 'Desafio não encontrado' }, 400);
+      target.status = path.endsWith('cancel_challenge') ? 'canceled' : (body.p_accept ? 'accepted' : 'declined');
+      return json(target);
+    }
+    if (path === '/rest/v1/coin_challenges' && method === 'HEAD') {
+      const count = applyEqFilters(state.challenges, url.searchParams).length;
+      return route.fulfill({ status: 200, headers: { 'access-control-allow-origin': '*', 'access-control-expose-headers': 'content-range', 'content-range': `*/${count}` } });
+    }
+
     if (path === '/rest/v1/rpc/get_app_snapshot') return json(snapshotFor(state, currentUserId));
     if (path === '/rest/v1/rpc/get_ranking') return json(ranking);
     if (path === '/rest/v1/rpc/get_ranking_history') return json([]);
@@ -259,7 +282,8 @@ async function installMockSupabase(context, options = {}) {
       coin_transactions: coinTransactions,
       coin_store_items: storeItems,
       coin_user_items: state.userItems,
-      coin_round_processes: []
+      coin_round_processes: [],
+      coin_challenges: state.challenges
     };
     if (!(table in tables)) return json([]);
 

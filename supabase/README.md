@@ -31,6 +31,7 @@ Fonte oficial do schema a partir de 2026-11. A pasta `Querys/` fica só como his
 | `20261118100000_season_admin.sql` | Fase 5: admin cria e ativa temporadas (`create_season`, `activate_season`) | pendente | jan/2027 |
 | `20261119100000_participants.sql` | Fase 7: `profiles.active` (conta desativada pelo admin) | pendente | jan/2027 |
 | `20261120100000_coins_continuous.sql` | Fase 10: Coins não zeram (saldo transportado ao ativar temporada), bônus de boas-vindas uma vez, itens permanentes | pendente | jan/2027 |
+| `20261127100000_challenges.sql` | Fase 11: desafios entre participantes (`coin_challenges`, criar/responder/cancelar, liquidação automática ao processar a rodada) | pendente | jan/2027 |
 
 Banco novo do zero: rode todas na ordem acima. É assim que a produção será instalada em jan/2027 (instalação limpa, sem o histórico de 2026). O CI confere isso em todo PR: o job **Banco do zero** sobe um Supabase local vazio, aplica todas as migrations e roda os testes abaixo.
 
@@ -46,6 +47,7 @@ Banco novo do zero: rode todas na ordem acima. É assim que a produção será i
 | `tests/fase5_check.sql` | Depois da migration da Fase 5 |
 | `tests/fase7_check.sql` | Depois da migration da Fase 7 |
 | `tests/fase10_check.sql` | Depois da migration da Fase 10 |
+| `tests/fase11_check.sql` | Depois da migration da Fase 11 |
 
 `tests/ci_seed.sql` é só do CI (cria 2 participantes fictícios num banco vazio). Nunca rode no DEV nem no PROD.
 

@@ -10,6 +10,7 @@ import { RankingPage } from '../pages/RankingPage';
 import { StandingsPage } from '../pages/StandingsPage';
 import { useActiveSeason } from '../hooks/useActiveSeason';
 import { useCoinWallet } from '../hooks/useCoinWallet';
+import { useChallengeInbox } from '../hooks/useChallenges';
 import { getCurrentUser, hasSupabaseAuthSession, logout } from '../services/auth';
 import { confirmDiscardUnsaved } from '../services/unsavedChanges';
 
@@ -23,6 +24,7 @@ export function App() {
   const season = useActiveSeason(Boolean(currentUser));
   const seasonKey = season?.key || '';
   const coinWallet = useCoinWallet(isAdmin ? '' : currentUser?.id || '', seasonKey);
+  const challengeInbox = useChallengeInbox(isAdmin ? '' : currentUser?.id || '', seasonKey);
 
   // Perfil salvo, mas a sessao do Supabase expirou: volta para o login.
   useEffect(() => {
@@ -87,6 +89,7 @@ export function App() {
     <AppShell
       currentUser={currentUser}
       seasonName={season?.name || ''}
+      challengeInbox={challengeInbox}
       activeRoute={activeRoute}
       coinBalance={coinWallet.availableBalance}
       coinLoading={coinWallet.loading}
@@ -94,7 +97,7 @@ export function App() {
       onLogout={handleLogout}
     >
       {activeRoute === 'jogos' ? (
-        <DashboardPage currentUser={currentUser} onNavigate={handleNavigate} />
+        <DashboardPage currentUser={currentUser} availableBalance={coinWallet.availableBalance} onNavigate={handleNavigate} />
       ) : activeRoute === 'ranking' ? (
         <RankingPage currentUser={currentUser} />
       ) : activeRoute === 'classificacao' ? (
@@ -115,7 +118,7 @@ export function App() {
       ) : activeRoute === 'admin' ? (
         <AdminPage />
       ) : (
-        <DashboardPage currentUser={currentUser} onNavigate={handleNavigate} />
+        <DashboardPage currentUser={currentUser} availableBalance={coinWallet.availableBalance} onNavigate={handleNavigate} />
       )}
     </AppShell>
   );

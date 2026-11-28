@@ -1870,6 +1870,7 @@ textarea {
   }
 
   .bottom-nav button {
+    position: relative;
     display: grid;
     flex: 1;
     justify-items: center;
@@ -2238,4 +2239,93 @@ textarea {
   margin: 0;
   padding-left: 20px;
   color: var(--text-2);
+}
+
+/* ---------- Desafios da rodada (Fase 11) ---------- */
+.challenges-panel {
+  display: grid;
+  gap: 10px;
+}
+
+.challenge-form {
+  display: grid;
+  gap: 10px;
+  border: 1px solid var(--line);
+  border-radius: var(--radius-sm);
+  background: var(--surface-2);
+  padding: 12px;
+}
+
+.challenge-list {
+  display: grid;
+  gap: 8px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.challenge-card {
+  display: grid;
+  gap: 6px;
+  border: 1px solid var(--line);
+  border-radius: var(--radius-sm);
+  background: var(--surface-2);
+  padding: 10px 12px;
+}
+
+.challenge-card.is-mine {
+  border-color: rgba(242, 193, 78, 0.45);
+}
+
+.challenge-card__head,
+.challenge-card__meta {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px 10px;
+}
+
+.challenge-card__meta {
+  color: var(--text-2);
+  font-size: 0.84rem;
+}
+
+.challenge-card__meta .bi {
+  color: var(--gold);
+}
+
+.challenge-card__outcome {
+  margin: 0;
+  font-weight: 600;
+  font-size: 0.88rem;
+}
+
+.challenge-card__actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.nav-badge {
+  display: inline-grid;
+  place-items: center;
+  min-width: 18px;
+  height: 18px;
+  margin-left: 4px;
+  border-radius: 999px;
+  background: var(--gold);
+  color: var(--gold-ink);
+  padding: 0 5px;
+  font-size: 0.7rem;
+  font-weight: 700;
+  line-height: 1;
+}
+
+/* Barra de baixo (celular): aviso no canto do icone, sem empurrar o rotulo */
+.bottom-nav .nav-badge {
+  position: absolute;
+  top: 0;
+  left: calc(50% + 6px);
+  margin: 0;
 }

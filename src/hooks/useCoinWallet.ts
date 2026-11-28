@@ -65,6 +65,13 @@ export function useCoinWallet(userId: string, seasonKey: string): CoinWalletStat
     void load();
   }, [load]);
 
+  // Desafio criado, aceito, recusado ou cancelado: o saldo muda na hora.
+  useEffect(() => {
+    const onChange = () => { void load(); };
+    window.addEventListener('bolao:wallet-changed', onChange);
+    return () => window.removeEventListener('bolao:wallet-changed', onChange);
+  }, [load]);
+
   return {
     availableBalance,
     lockedBalance,
