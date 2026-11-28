@@ -1,6 +1,10 @@
 import { useState } from 'react';
 import { useInstallPrompt } from '../hooks/useInstallPrompt';
 import { PlayerName } from '../components/PlayerName';
+import { AchievementList } from '../components/AchievementList';
+import { useAchievements } from '../hooks/useAchievements';
+import { useCosmetics } from '../app/CosmeticsContext';
+import { titleText, type PlayerCosmetics } from '../services/cosmetics';
 import type { FormEvent } from 'react';
 import { updatePasswordWithCurrent } from '../services/auth';
 
@@ -70,6 +74,8 @@ export function ProfilePage({ currentUser }: ProfilePageProps) {
           </div>
         </section>
 
+        <ShowcaseCard userId={currentUser.id} />
+
         <InstallCard />
 
         <section className="admin-panel">
@@ -133,6 +139,44 @@ function InstallCard() {
       ) : (
         <p>No celular, abra o Bolão WDD no Chrome e toque em <strong>Instalar app</strong> no menu <i className="bi bi-three-dots-vertical" aria-label="(menu)" />.</p>
       )}
+    </section>
+  );
+}
+
+const SLOT_LABELS: Array<[keyof PlayerCosmetics, string]> = [
+  ['frame', 'Moldura'],
+  ['badge', 'Selo'],
+  ['title', 'Título'],
+  ['skin', 'Visual do card']
+];
+
+/** Vitrine (Fase 14): conquistas e o que o participante esta usando. */
+function ShowcaseCard({ userId }: { userId: string }) {
+  const { achievements, error } = useAchievements(userId);
+  const cosmetics = useCosmetics(userId);
+  const unlocked = achievements.filter((item) => item.unlocked).length;
+
+  return (
+    <section className="admin-panel profile-showcase" aria-label="Vitrine">
+      <header>
+        <div>
+          <h2>Vitrine</h2>
+          <p>{unlocked} de {achievements.length || 5} conquistas liberadas. Os itens em uso aparecem para todos no ranking e nos desafios.</p>
+        </div>
+      </header>
+      <ul className="info-list profile-showcase__items">
+        {SLOT_LABELS.map(([slot, label]) => {
+          const item = cosmetics[slot];
+          return (
+            <li key={slot}>
+              {label} <strong>{item ? (slot === 'title' ? `${item.name} ("${titleText(item)}")` : item.name) : 'Nenhum'}</strong>
+            </li>
+          );
+        })}
+      </ul>
+      {error ? <div className="error-banner">{error}</div> : null}
+      <AchievementList achievements={achievements} />
+      <p className="muted-text">Para trocar os itens, use Coins → Meu inventário.</p>
     </section>
   );
 }

@@ -260,6 +260,21 @@ test.describe('participante', () => {
     await expect(page.locator('.match-row')).toHaveCount(await page.locator('.match-row--skinned').count());
   });
 
+  test('vitrine: perfil mostra itens em uso e o extrato mostra conquistas de outro participante', async ({ page, context }) => {
+    const state = await installMockSupabase(context, { loggedInAs: 'u1' });
+    state.achievements[0] = { ...state.achievements[0], progress: 3, unlocked: true };
+    state.equipped.push({ user_id: 'u1', item_type: 'profile_frame', code: 'frame_golden_boot', name: 'Chuteira de Ouro', preview_value: '#f2c14e', rarity: 'epico' });
+    await page.goto('/#/perfil');
+    const showcase = page.getByLabel('Vitrine');
+    await expect(showcase.getByText('1 de 2 conquistas liberadas', { exact: false })).toBeVisible();
+    await expect(showcase.locator('li', { hasText: 'Moldura' }).getByText('Chuteira de Ouro')).toBeVisible();
+
+    await page.goto('/#/ranking');
+    await page.locator('.ranking-table').getByRole('button', { name: /Bruno/ }).click();
+    const modal = page.getByRole('dialog');
+    await expect(modal.getByLabel('Conquistas liberadas').getByText('Matador')).toBeVisible();
+  });
+
   test('sair volta para o login', async ({ page, context }) => {
     await installMockSupabase(context, { loggedInAs: 'u1' });
     await page.goto('/#/perfil');
@@ -392,6 +407,36 @@ test.describe('admin', () => {
     await expect(ana.getByText('Desativado')).toBeVisible();
     await expect(ana.getByRole('button', { name: 'Reativar' })).toBeVisible();
     expect(state.users.find((user) => user.id === 'u1').active).toBe(false);
+  });
+
+  test('loja: admin cria item liberado por conquista e tira item da loja', async ({ page, context }) => {
+    const state = await installMockSupabase(context, { loggedInAs: 'admin' });
+    await page.goto('/#/admin');
+    await page.getByRole('button', { name: 'Loja', exact: true }).click();
+    const form = page.getByLabel('Formulário do item');
+    await form.getByLabel('Nome', { exact: true }).fill('Bola de Ouro');
+    await expect(form.getByRole('textbox', { name: /^Código/ })).toHaveValue('bola_de_ouro');
+    await form.getByLabel('Descrição', { exact: true }).fill('Selo dourado para quem crava muito.');
+    await form.getByRole('combobox', { name: /^Liberado por/ }).selectOption({ label: 'Paredão (Acertar 3 empates 0x0)' });
+    await form.getByRole('button', { name: 'Criar item' }).click();
+    await expect(page.getByText('Item Bola de Ouro criado em Brasileirão 2027.')).toBeVisible();
+    expect(state.storeItems.find((item) => item.code === 'bola_de_ouro')).toMatchObject({ season_key: '2027', unlock_achievement: 'zero_zero_3', item_type: 'profile_badge', is_active: true });
+    await expect(page.getByLabel('Catálogo da loja').locator('.store-admin-row', { hasText: 'Bola de Ouro' })).toContainText('Paredão');
+
+    await page.getByRole('button', { name: 'Tirar da loja Selo Cravador' }).click();
+    await expect(page.getByLabel('Catálogo da loja').locator('.store-admin-row', { hasText: 'Selo Cravador' }).getByText('Fora da loja')).toBeVisible();
+    expect(state.storeItems.find((item) => item.code === 'badge_cravador').is_active).toBe(false);
+  });
+
+  test('loja: item já comprado não pode ser excluído', async ({ page, context }) => {
+    const state = await installMockSupabase(context, { loggedInAs: 'admin' });
+    state.userItems.push({ id: 'ui-x', user_id: 'u1', item_id: 'i1', season_key: '2027', purchased_at: '2027-02-01T12:00:00Z', is_equipped: false, item: { code: 'badge_cravador' } });
+    await page.goto('/#/admin');
+    await page.getByRole('button', { name: 'Loja', exact: true }).click();
+    page.once('dialog', (dialog) => dialog.accept());
+    await page.getByRole('button', { name: 'Excluir Selo Cravador' }).click();
+    await expect(page.getByText('Este item já foi comprado por alguém: desative em vez de excluir.')).toBeVisible();
+    expect(state.storeItems.some((item) => item.id === 'i1')).toBe(true);
   });
 
   test('lista de jogos abre na rodada atual', async ({ page, context }) => {
