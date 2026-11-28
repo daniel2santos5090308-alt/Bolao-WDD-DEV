@@ -41,7 +41,8 @@ begin
 
         select id into v_glove from public.coin_store_items where season_key = v_season and code = 'badge_goalkeeper_glove';
         r := r || jsonb_build_array(jsonb_build_object('o', 1, 't', 'Itens de futebol no catalogo da temporada ativa', 'e', '5',
-            'g', (select count(*)::text from public.coin_store_items where season_key = v_season and unlock_achievement is not null)));
+            'g', (select count(*)::text from public.coin_store_items where season_key = v_season and unlock_achievement is not null
+                  and code in ('badge_captain_armband', 'frame_golden_boot', 'card_shirt_10', 'badge_goalkeeper_glove', 'title_referee_whistle'))));
 
         perform set_config('request.jwt.claims', json_build_object('sub', v_a, 'role', 'authenticated')::text, true);
         set local role authenticated;

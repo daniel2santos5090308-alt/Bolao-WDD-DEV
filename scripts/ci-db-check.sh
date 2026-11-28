@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Roda supabase/tests/fase*_check.sql contra o Supabase local do CI.
+# Roda supabase/tests/*_check.sql contra o Supabase local do CI.
 # Os testes so imprimem OK/FALHOU; aqui qualquer FALHOU, erro de SQL ou
 # arquivo sem nenhum OK reprova o job.
 set -uo pipefail
@@ -29,7 +29,7 @@ if ! run_sql supabase_admin -v ON_ERROR_STOP=1 -q < supabase/tests/ci_seed.sql; 
 fi
 
 status=0
-for file in supabase/tests/fase*_check.sql; do
+for file in supabase/tests/*_check.sql; do
   echo "::group::$file"
   if ! out=$(run_sql postgres -v ON_ERROR_STOP=1 -P pager=off < "$file" 2>&1); then
     echo "$out"
