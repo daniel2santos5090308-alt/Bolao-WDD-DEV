@@ -652,3 +652,32 @@ test('cosmetics: espacos, titulo, cor e visual do card', async () => {
   assert.equal(slotOf('profile_badge'), 'badge');
   assert.equal(slotOf('qualquer'), null);
 });
+
+/* ---------- Fase 14: admin da loja ---------- */
+
+test('storeAdminRules: codigo, validacoes, imagem e conversao', async () => {
+  const { slugifyCode, validateStoreItemForm, validateImageFile, emptyStoreItemForm, formToRow, rowToForm, isColorValue } = await import('../src/services/storeAdminRules.ts');
+  assert.equal(slugifyCode('Bola de Ouro 2027!'), 'bola_de_ouro_2027');
+  assert.equal(slugifyCode('  Luva do Goleiro  '), 'luva_do_goleiro');
+
+  const ok = { ...emptyStoreItemForm(), name: 'Bola de Ouro', code: 'bola_de_ouro', description: 'Selo dourado' };
+  assert.deepEqual(validateStoreItemForm(ok, ['badge_cravador']), []);
+  assert.match(validateStoreItemForm({ ...ok, code: 'Bola De Ouro' }, []).join(' '), /Código/);
+  assert.match(validateStoreItemForm(ok, ['bola_de_ouro']).join(' '), /Já existe/);
+  assert.deepEqual(validateStoreItemForm({ ...ok, id: 'x' }, ['bola_de_ouro']), []);
+  assert.match(validateStoreItemForm({ ...ok, price: '-1' }, []).join(' '), /Preço/);
+  assert.match(validateStoreItemForm({ ...ok, itemType: 'chapeu' }, []).join(' '), /espaço/);
+  assert.match(validateStoreItemForm({ ...ok, previewValue: '' }, []).join(' '), /cor ou envie/);
+
+  assert.equal(validateImageFile({ type: 'image/png', size: 1000 }), '');
+  assert.match(validateImageFile({ type: 'image/svg+xml', size: 1000 }), /PNG, JPG ou WEBP/);
+  assert.match(validateImageFile({ type: 'image/png', size: 2 * 1024 * 1024 }), /1 MB/);
+
+  const row = formToRow({ ...ok, unlockAchievement: '' }, '2027');
+  assert.equal(row.unlock_achievement, null);
+  assert.equal(row.price, 100);
+  assert.equal('id' in row, false);
+  assert.deepEqual(rowToForm({ ...row, id: 'i1' }).code, 'bola_de_ouro');
+  assert.equal(isColorValue('#f2c14e'), true);
+  assert.equal(isColorValue('https://x/img.png'), false);
+});

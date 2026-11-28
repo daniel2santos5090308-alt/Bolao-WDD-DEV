@@ -64,6 +64,7 @@ function createState() {
     userItems: [],
     challenges: [],
     equipped: [],
+    storeItems: storeItems.map((item) => ({ season_key: '2027', ...item })),
     achievements: [
       { code: 'challenges_won_3', name: 'Matador', description: 'Vencer 3 desafios', goal: 3, progress: 0, unlocked: false, sort_order: 10 },
       { code: 'zero_zero_3', name: 'Paredão', description: 'Acertar 3 empates 0x0', goal: 3, progress: 1, unlocked: false, sort_order: 40 }
@@ -282,6 +283,27 @@ async function installMockSupabase(context, options = {}) {
       });
       return json(null, 201);
     }
+    // Admin da loja (Fase 14): criar, editar e excluir itens do catalogo
+    if (table === 'coin_store_items' && method !== 'GET') {
+      const idFilter = url.searchParams.get('id');
+      const id = idFilter && idFilter.startsWith('eq.') ? idFilter.slice(3) : null;
+      if (method === 'POST') {
+        (Array.isArray(body) ? body : [body]).forEach((row) => state.storeItems.push({ id: `new-${row.code}`, ...row }));
+        return json(null, 201);
+      }
+      if (method === 'PATCH') {
+        state.storeItems.forEach((item) => { if (item.id === id) Object.assign(item, body); });
+        return json(null, 204);
+      }
+      if (method === 'DELETE') {
+        if (state.userItems.some((entry) => entry.item_id === id)) {
+          return json({ code: '23503', message: 'update or delete on table "coin_store_items" violates foreign key constraint' }, 409);
+        }
+        state.storeItems = state.storeItems.filter((item) => item.id !== id);
+        return json(null, 204);
+      }
+    }
+
     // Admin: importacao/cadastro de rodadas e jogos (upsert por id)
     if ((table === 'rounds' || table === 'matches') && method === 'POST') {
       const list = table === 'rounds' ? state.rounds : state.matches;
@@ -304,7 +326,8 @@ async function installMockSupabase(context, options = {}) {
       })),
       coin_settings: [{ season_key: '2027', initial_balance: 100, first_place_reward: 50, second_place_reward: 30, third_place_reward: 15, exact_score_reward: 5, bonus_exact_score_reward: 10, full_round_participation_reward: 5 }],
       coin_transactions: coinTransactions,
-      coin_store_items: storeItems,
+      coin_store_items: state.storeItems,
+      coin_achievements: state.achievements,
       coin_user_items: state.userItems,
       coin_round_processes: [],
       coin_challenges: state.challenges

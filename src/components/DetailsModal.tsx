@@ -1,4 +1,7 @@
 import { useEffect, useState } from 'react';
+import { AchievementList } from './AchievementList';
+import { PlayerName } from './PlayerName';
+import { useAchievements } from '../hooks/useAchievements';
 import { formatMatchDateTime, getMatchScore, isMatchFinished } from '../services/matches';
 import { calculateMatchPoints, formatPoints, getScoringSettings } from '../services/scoring';
 import * as storage from '../services/storage';
@@ -26,6 +29,7 @@ export function DetailsModal({ user, data, roundId, onClose }: DetailsModalProps
   const [rows, setRows] = useState<HistoryRow[]>([]);
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState('');
+  const showcase = useAchievements(user?.id || '');
 
   useEffect(() => {
     if (!user || !data) return;
@@ -95,9 +99,12 @@ export function DetailsModal({ user, data, roundId, onClose }: DetailsModalProps
     <div className="modal-layer" role="dialog" aria-modal="true" aria-label={`Extrato de ${user.name}`} onClick={onClose}>
       <div className="details-modal" onClick={(event) => event.stopPropagation()}>
         <header>
-          <h2>{user.name}</h2>
+          <h2><PlayerName userId={user.id} name={user.name} size="md" /></h2>
           <button type="button" onClick={onClose} autoFocus>Fechar</button>
         </header>
+        <div className="details-showcase">
+          <AchievementList achievements={showcase.achievements} variant="compact" emptyText="Nenhuma conquista liberada ainda." />
+        </div>
         <div className="details-grid">
           <span><strong>{formatPoints(user.points)}</strong> pts</span>
           <span><strong>{user.exactHits}</strong> cravadas</span>

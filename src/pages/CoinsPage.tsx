@@ -6,7 +6,8 @@ import type { CoinStoreItem } from '../hooks/useCoinStore';
 import { useCoinStore } from '../hooks/useCoinStore';
 import { getOwnedItemCodes } from '../services/coinInventory';
 import { useAchievements } from '../hooks/useAchievements';
-import { getItemLock, progressPercent, type ItemLock } from '../services/achievementRules';
+import { getItemLock, type ItemLock } from '../services/achievementRules';
+import { AchievementList } from '../components/AchievementList';
 import type { AppRoute } from '../app/routes';
 import { getItemTypeLabel, getRarityLabel } from '../services/coinLabels';
 
@@ -191,20 +192,7 @@ export function CoinsPage({
           </div>
         </header>
         {achievements.error ? <div className="error-banner">{achievements.error}</div> : null}
-        <ul className="achievement-grid">
-          {achievements.achievements.map((achievement) => (
-            <li key={achievement.code} className={`achievement-card${achievement.unlocked ? ' is-unlocked' : ''}`}>
-              <div className="achievement-card__head">
-                <strong>{achievement.name}</strong>
-                {achievement.unlocked ? <span className="chip chip--open">Liberada</span> : <span className="muted-text">{achievement.progress}/{achievement.goal}</span>}
-              </div>
-              <span className="achievement-card__desc">{achievement.description}</span>
-              <div className="progress" role="progressbar" aria-label={`${achievement.name}: ${achievement.progress} de ${achievement.goal}`} aria-valuemin={0} aria-valuemax={achievement.goal} aria-valuenow={achievement.progress}>
-                <span style={{ width: `${progressPercent(achievement)}%` }} />
-              </div>
-            </li>
-          ))}
-        </ul>
+        <AchievementList achievements={achievements.achievements} />
       </section>
 
       <section className="coin-ledger">

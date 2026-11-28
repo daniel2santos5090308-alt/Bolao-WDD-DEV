@@ -1,5 +1,31 @@
 # Release Notes
 
+## v3.13.0-dev - 2026-11-30
+
+Fase 14: admin da loja e vitrine de conquistas. Fecha o Bloco B (WDD Coins com desafios). Somente DEV; produção recebe na janela de 23–24/01/2027.
+
+### Admin → Loja
+
+- Catálogo da temporada ativa com prévia, espaço, raridade, preço e a conquista que libera cada item. **Editar**, **Tirar da loja / Voltar para a loja** e **Excluir** (só item que ninguém comprou; os comprados podem sair da loja e o dono continua com eles).
+- Formulário: nome (o código é sugerido a partir dele e não muda depois), descrição, espaço (moldura, selo, título, visual do card), raridade, preço, ordem, **liberado por** (livre ou uma conquista), visual por **cor** ou **imagem** enviada (PNG/JPG/WEBP até 1 MB) e "à venda na loja".
+- Imagens no Supabase Storage (bucket público `store-items`): todos veem, só o admin envia.
+- O banco passa a recusar espaço, raridade ou código fora do padrão.
+
+### Vitrine
+
+- **Perfil → Vitrine**: itens em uso por espaço e todas as conquistas com progresso.
+- **Extrato de outro participante** (clicando no ranking): avatar com o visual dele e as conquistas liberadas.
+
+### Banco de dados
+
+- `20261130100000_store_admin.sql` (pendente no DEV): regras do catálogo, `updated_at` automático e bucket `store-items` com policies de admin.
+- Teste `supabase/tests/fase14_check.sql` (9 verificações).
+
+### Testes
+
+- Banco do zero (local, Docker): 22 migrations e 109 testes SQL.
+- E2E: 58 testes (novos: admin cria item com conquista e tira da loja; item comprado não é excluído; vitrine no perfil e no extrato). 32 testes unitários.
+
 ## v3.12.0-dev - 2026-11-29
 
 Fase 13: equipar itens e personalizar o perfil. Somente DEV; produção recebe na janela de 23–24/01/2027.
