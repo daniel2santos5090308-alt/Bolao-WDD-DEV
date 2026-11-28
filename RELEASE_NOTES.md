@@ -1,5 +1,27 @@
 # Release Notes
 
+## v3.16.0-dev - 2026-11-28
+
+Avatares: o círculo com iniciais vira identidade de futebol. Somente DEV; produção recebe na janela de 23–24/01/2027.
+
+### Avatar em camadas
+
+1. **Iniciais** (padrão).
+2. **Escudo do time do coração**: escolhido em **Perfil → Time do coração**, grátis. Aparece no ranking, nos desafios, nos destaques, nos palpites da galera e no perfil.
+3. **Avatar da loja**: novo espaço **Avatar**, que fica por cima do escudo enquanto estiver em uso. Dois avatares de futebol no catálogo: **Bola de Ouro** (liberada por Artilheiro) e **Troféu da Rodada** (liberado por Craque da rodada). O admin cria outros na aba Loja, com imagem.
+- A **moldura** continua como anel em volta de qualquer camada.
+- Escudo que não carrega (site externo fora do ar) volta para as iniciais.
+
+### Banco de dados
+
+- `20261201100000_avatars.sql` (pendente no DEV): `profiles.favorite_team`, `set_favorite_team` (só o próprio participante), `get_favorite_teams`, espaço `profile_avatar` nos itens e nos itens equipados, e os dois avatares no catálogo.
+- Teste `supabase/tests/avatars_check.sql` (7 verificações). O CI passa a rodar todos os `supabase/tests/*_check.sql`.
+
+### Testes
+
+- Banco do zero (local, Docker): 23 migrations e 116 testes SQL.
+- E2E: 64 testes (novo: time do coração vira escudo; avatar da loja por cima). 34 testes unitários.
+
 ## v3.15.0-dev - 2026-11-28
 
 Ajuste dos testes de homologação: palpites dos outros participantes no card do jogo. Somente DEV; sem migration.
