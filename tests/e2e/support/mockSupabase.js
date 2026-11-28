@@ -63,6 +63,10 @@ function createState() {
     passwordResets: [],
     userItems: [],
     challenges: [],
+    achievements: [
+      { code: 'challenges_won_3', name: 'Matador', description: 'Vencer 3 desafios', goal: 3, progress: 0, unlocked: false, sort_order: 10 },
+      { code: 'zero_zero_3', name: 'Paredão', description: 'Acertar 3 empates 0x0', goal: 3, progress: 1, unlocked: false, sort_order: 40 }
+    ],
     seasons: [
       { key: '2026', name: 'Brasileirão 2026', starts_on: null, ends_on: '2026-12-06', is_active: false },
       { key: '2027', name: 'Brasileirão 2027', starts_on: '2027-01-27', ends_on: null, is_active: true }
@@ -95,7 +99,8 @@ const ranking = [
 
 const storeItems = [
   { id: 'i1', code: 'badge_cravador', name: 'Selo Cravador', description: 'Selo para o perfil.', item_type: 'profile_badge', price: 200, rarity: 'raro', preview_value: '/assets/store/cravador_de_placar_512.png', is_active: true, sort_order: 1 },
-  { id: 'i2', code: 'card_bonus_glow', name: 'Card Bônus Iluminado', description: 'Visual para o jogo bônus.', item_type: 'match_card_skin', price: 350, rarity: 'epico', preview_value: '#f59e0b', is_active: true, sort_order: 2 }
+  { id: 'i2', code: 'card_bonus_glow', name: 'Card Bônus Iluminado', description: 'Visual para o jogo bônus.', item_type: 'match_card_skin', price: 350, rarity: 'epico', preview_value: '#f59e0b', is_active: true, sort_order: 2 },
+  { id: 'i3', code: 'badge_goalkeeper_glove', name: 'Luva de Goleiro', description: 'Selo para quem acertou 3 empates 0x0.', item_type: 'profile_badge', price: 50, rarity: 'raro', preview_value: '#3fcf7f', is_active: true, sort_order: 3, unlock_achievement: 'zero_zero_3' }
 ];
 
 const coinTransactions = [
@@ -206,6 +211,7 @@ async function installMockSupabase(context, options = {}) {
 
     // Desafios (Fase 11)
     if (path === '/rest/v1/rpc/expire_overdue_challenges') return json(0);
+    if (path === '/rest/v1/rpc/get_achievements') return json(state.achievements);
     if (path === '/rest/v1/rpc/create_challenge') {
       const created = {
         id: `ch-${state.challenges.length + 1}`, season_key: '2027', round_id: body.p_round_id, kind: body.p_kind,

@@ -155,7 +155,7 @@ test.describe('participante', () => {
     await installMockSupabase(context, { loggedInAs: 'u1' });
     await page.goto('/#/coins');
 
-    await expect(page.getByText('Selo de perfil · Raro')).toBeVisible();
+    await expect(page.locator('.store-item-card', { hasText: 'Selo Cravador' }).getByText('Selo de perfil · Raro')).toBeVisible();
     await expect(page.getByText('Visual do card de jogo · Épico')).toBeVisible();
     await expect(page.getByText('Saldo inicial da temporada')).toBeVisible();
     await expect(page.getByRole('button', { name: 'Carregar loja' })).toHaveCount(0);
@@ -207,6 +207,23 @@ test.describe('participante', () => {
     await expect(card.getByText('Valendo')).toBeVisible();
     expect(state.challenges[0].status).toBe('accepted');
     await expect(nav.getByRole('button', { name: 'Jogos', exact: true })).toBeVisible();
+  });
+
+  test('conquistas: item de futebol bloqueado até a conquista sair', async ({ page, context }) => {
+    const state = await installMockSupabase(context, { loggedInAs: 'u1' });
+    await page.goto('/#/coins');
+    const achievements = page.getByLabel('Conquistas');
+    await expect(achievements.getByText('Paredão')).toBeVisible();
+    await expect(achievements.getByRole('progressbar', { name: 'Paredão: 1 de 3' })).toBeVisible();
+
+    const glove = page.locator('.store-item-card', { hasText: 'Luva de Goleiro' });
+    await expect(glove.getByText('Libera com: Paredão (Acertar 3 empates 0x0) · 1/3')).toBeVisible();
+    await expect(glove.getByRole('button', { name: 'Bloqueado' })).toBeDisabled();
+
+    state.achievements[1] = { ...state.achievements[1], progress: 3, unlocked: true };
+    await page.reload();
+    await expect(page.getByLabel('Conquistas').locator('.achievement-card', { hasText: 'Paredão' }).getByText('Liberada')).toBeVisible();
+    await expect(page.locator('.store-item-card', { hasText: 'Luva de Goleiro' }).getByRole('button', { name: 'Comprar' })).toBeEnabled();
   });
 
   test('sair volta para o login', async ({ page, context }) => {
