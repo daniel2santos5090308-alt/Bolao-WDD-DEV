@@ -2623,3 +2623,52 @@ textarea {
   padding: 8px 0;
   color: var(--muted);
 }
+
+/* ---------- Destaques da temporada (Fase 15) ---------- */
+.highlights-panel {
+  display: grid;
+  gap: 12px;
+}
+
+.highlights-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
+  gap: 10px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.highlight-card {
+  display: grid;
+  align-content: start;
+  gap: 8px;
+  border: 1px solid var(--line);
+  border-radius: var(--radius-sm);
+  background: var(--surface-2);
+  padding: 12px;
+}
+
+.highlight-card__title {
+  color: var(--muted);
+  font-size: 0.74rem;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+}
+
+.highlight-card__title .bi {
+  color: var(--gold);
+}
+
+.highlight-card__players {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px 12px;
+  font-weight: 700;
+}
+
+.highlight-card__value {
+  color: var(--text-2);
+  font-size: 0.86rem;
+}

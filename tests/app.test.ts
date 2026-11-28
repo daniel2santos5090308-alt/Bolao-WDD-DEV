@@ -681,3 +681,42 @@ test('storeAdminRules: codigo, validacoes, imagem e conversao', async () => {
   assert.equal(isColorValue('#f2c14e'), true);
   assert.equal(isColorValue('https://x/img.png'), false);
 });
+
+/* ---------- Fase 15: destaques ---------- */
+
+test('highlights: cada destaque, empates e ausencia de dados', async () => {
+  const { computeHighlights, efficiencyThreshold } = await import('../src/services/highlights.ts');
+  const { toChallenge } = await import('../src/services/challengeRules.ts');
+  const ranking = [
+    { id: 'a', name: 'Ana', points: 60, exactHits: 4, nearMisses: 2, bonusHits: 1, betsCount: 10 },
+    { id: 'b', name: 'Bruno', points: 58, exactHits: 4, nearMisses: 3, bonusHits: 2, betsCount: 10 },
+    { id: 'c', name: 'Carla', points: 30, exactHits: 1, nearMisses: 1, bonusHits: 0, betsCount: 3 }
+  ];
+  const row = (userId: string, roundNumber: number, roundPoints: number, position: number) =>
+    ({ roundId: `r${roundNumber}`, roundNumber, roundName: `Rodada ${roundNumber}`, userId, userName: userId, roundPoints, roundPosition: 1, totalPoints: 0, position });
+  const history = [row('a', 1, 30, 1), row('b', 1, 20, 3), row('c', 1, 25, 2), row('a', 2, 30, 1), row('b', 2, 38, 2), row('c', 2, 5, 3)];
+  const challenges = [
+    toChallenge({ id: '1', kind: 'round_duel', challenger_id: 'c', opponent_id: 'b', stake: 100, status: 'settled', winner_id: 'c' }),
+    toChallenge({ id: '2', kind: 'round_duel', challenger_id: 'c', opponent_id: 'a', stake: 50, status: 'settled', winner_id: 'c' }),
+    toChallenge({ id: '3', kind: 'round_duel', challenger_id: 'a', opponent_id: 'b', stake: 30, status: 'void' })
+  ];
+
+  assert.equal(efficiencyThreshold(ranking), 5);
+  const byKey = Object.fromEntries(computeHighlights(ranking, history, challenges).map((item) => [item.key, item]));
+  assert.deepEqual(byKey.top_scorer.userIds, ['a', 'b']);
+  assert.equal(byKey.top_scorer.value, '4 cravadas');
+  assert.deepEqual(byKey.bonus_king.userIds, ['b']);
+  assert.equal(byKey.bonus_king.value, '2 acertos em bônus');
+  assert.deepEqual(byKey.efficiency.userIds, ['a']);
+  assert.equal(byKey.efficiency.value, '6,0 pts por palpite');
+  assert.deepEqual(byKey.best_round.userIds, ['b']);
+  assert.equal(byKey.best_round.value, '38 pts na Rodada 2');
+  assert.deepEqual(byKey.rising.userIds, ['b']);
+  assert.equal(byKey.rising.value, 'subiu 1 posição na Rodada 2');
+  assert.deepEqual(byKey.challenge_king.userIds, ['c']);
+  assert.equal(byKey.challenge_king.value, '2 desafios vencidos · +150 WDD Coins');
+
+  assert.deepEqual(computeHighlights([], [], []), []);
+  const zeros = ranking.map((item) => ({ ...item, points: 0, exactHits: 0, bonusHits: 0 }));
+  assert.deepEqual(computeHighlights(zeros, [row('a', 1, 0, 1)], []).map((item) => item.key), []);
+});

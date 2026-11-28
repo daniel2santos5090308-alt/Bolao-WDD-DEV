@@ -1,5 +1,25 @@
 # Release Notes
 
+## v3.14.0-dev - 2026-11-30
+
+Fase 15: destaques da temporada no Ranking. Última fase de desenvolvimento do plano (a Fase 16, login Google, saiu do plano em 30/11). Somente DEV; sem migration.
+
+### Destaques da temporada (Ranking → Temporada)
+
+- Cartões abaixo do pódio, com o visual equipado de cada participante:
+  - **Maior cravador**: mais placares exatos.
+  - **Rei do bônus**: mais acertos em jogo bônus.
+  - **Melhor aproveitamento**: pontos por palpite, entre quem palpitou pelo menos metade dos jogos do líder em palpites (mínimo 5).
+  - **Melhor rodada**: maior pontuação numa única rodada.
+  - **Em alta**: quem mais subiu de posição na última rodada.
+  - **Rei dos desafios**: mais desafios vencidos na temporada, com as Coins ganhas.
+- Cada destaque só aparece quando há dado; empates mostram todos os empatados. Some no ranking de uma rodada específica.
+- Calculado com o que o Ranking já carrega (ranking, histórico e desafios): nenhuma leitura nova no Supabase.
+
+### Testes
+
+- E2E: 60 testes (novo: destaques no ranking). 33 testes unitários (novo: regras dos destaques, empates e ausência de dados).
+
 ## v3.13.0-dev - 2026-11-30
 
 Fase 14: admin da loja e vitrine de conquistas. Fecha o Bloco B (WDD Coins com desafios). Somente DEV; produção recebe na janela de 23–24/01/2027.
