@@ -64,6 +64,7 @@ function createState() {
     userItems: [],
     challenges: [],
     equipped: [],
+    favoriteTeams: [],
     storeItems: storeItems.map((item) => ({ season_key: '2027', ...item })),
     achievements: [
       { code: 'challenges_won_3', name: 'Matador', description: 'Vencer 3 desafios', goal: 3, progress: 0, unlocked: false, sort_order: 10 },
@@ -217,6 +218,12 @@ async function installMockSupabase(context, options = {}) {
 
     // Visual dos participantes (Fase 13)
     if (path === '/rest/v1/rpc/get_equipped_cosmetics') return json(state.equipped);
+    if (path === '/rest/v1/rpc/get_favorite_teams') return json(state.favoriteTeams);
+    if (path === '/rest/v1/rpc/set_favorite_team') {
+      state.favoriteTeams = state.favoriteTeams.filter((row) => row.user_id !== currentUserId);
+      if (body.p_team) state.favoriteTeams.push({ user_id: currentUserId, favorite_team: body.p_team });
+      return json(null);
+    }
     if (path === '/rest/v1/rpc/equip_store_item' || path === '/rest/v1/rpc/unequip_store_item') {
       const owned = state.userItems.find((entry) => entry.id === body.p_user_item_id);
       if (!owned) return json({ message: 'Item não encontrado no seu inventário' }, 400);

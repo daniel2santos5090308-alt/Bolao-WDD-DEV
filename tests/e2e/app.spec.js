@@ -313,6 +313,25 @@ test.describe('participante', () => {
     await expect(page.getByLabel('Destaques da temporada')).toHaveCount(0);
   });
 
+  test('avatar: time do coração vira escudo e item de avatar fica por cima', async ({ page, context }) => {
+    const state = await installMockSupabase(context, { loggedInAs: 'u1' });
+    // Escudos: imagem de teste no lugar dos sites externos (rota mais nova tem prioridade)
+    const png = Buffer.from('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mNkYAAAAAYAAjCB0C8AAAAASUVORK5CYII=', 'base64');
+    await context.route(/^https:\/\/(ssl\.gstatic\.com|upload\.wikimedia\.org|cdn\.prod\.website-files\.com)\//, (route) => route.fulfill({ contentType: 'image/png', body: png }));
+    state.favoriteTeams.push({ user_id: 'u3', favorite_team: 'Santos' });
+    state.equipped.push({ user_id: 'u2', item_type: 'profile_avatar', code: 'avatar_golden_ball', name: 'Bola de Ouro', preview_value: '#f2c14e', rarity: 'epico' });
+
+    await page.goto('/#/perfil');
+    await page.getByLabel('Time do coração').selectOption('Vasco');
+    await expect(page.getByText('Vasco é o seu time. O escudo já aparece no seu avatar.')).toBeVisible();
+    expect(state.favoriteTeams).toContainEqual({ user_id: 'u1', favorite_team: 'Vasco' });
+    await expect(page.locator('.section-hero .player-avatar.has-team img')).toBeVisible();
+
+    await page.goto('/#/ranking');
+    await expect(page.locator('.ranking-table tr', { hasText: 'Bruno' }).locator('.player-avatar.has-avatar .bi-dribbble')).toBeVisible();
+    await expect(page.locator('.ranking-table tr', { hasText: 'Carla' }).locator('.player-avatar.has-team img')).toBeVisible();
+  });
+
   test('sair volta para o login', async ({ page, context }) => {
     await installMockSupabase(context, { loggedInAs: 'u1' });
     await page.goto('/#/perfil');

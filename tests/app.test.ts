@@ -720,3 +720,27 @@ test('highlights: cada destaque, empates e ausencia de dados', async () => {
   const zeros = ranking.map((item) => ({ ...item, points: 0, exactHits: 0, bonusHits: 0 }));
   assert.deepEqual(computeHighlights(zeros, [row('a', 1, 0, 1)], []).map((item) => item.key), []);
 });
+
+/* ---------- Avatares: time do coracao e espaco Avatar ---------- */
+
+test('avatares: espaco avatar, time do coracao e lista de times', async () => {
+  const { groupCosmetics, withFavoriteTeams, slotOf, avatarIcon } = await import('../src/services/cosmetics.ts');
+  const { listKnownTeams } = await import('../src/services/teams.ts');
+  const grouped = groupCosmetics([
+    { user_id: 'u1', item_type: 'profile_avatar', code: 'avatar_golden_ball', name: 'Bola de Ouro', preview_value: '#f2c14e', rarity: 'epico' }
+  ]);
+  assert.equal(slotOf('profile_avatar'), 'avatar');
+  assert.equal(grouped.u1.avatar?.name, 'Bola de Ouro');
+  assert.equal(avatarIcon(grouped.u1.avatar!), 'bi-dribbble');
+  assert.equal(avatarIcon({ itemType: 'profile_avatar', code: 'criado_pelo_admin', name: 'X', previewValue: '', rarity: '' }), 'bi-star-fill');
+
+  const merged = withFavoriteTeams(grouped, [{ user_id: 'u1', favorite_team: 'Vasco' }, { user_id: 'u2', favorite_team: 'Flamengo' }, { user_id: 'u3', favorite_team: '  ' }]);
+  assert.equal(merged.u1.favoriteTeam, 'Vasco');
+  assert.equal(merged.u1.avatar?.code, 'avatar_golden_ball');
+  assert.equal(merged.u2.favoriteTeam, 'Flamengo');
+  assert.equal(merged.u3, undefined);
+
+  const teams = listKnownTeams();
+  assert.ok(teams.includes('Vasco') && teams.includes('Atlético-MG'));
+  assert.deepEqual(teams, [...teams].sort((a, b) => a.localeCompare(b, 'pt-BR')));
+});

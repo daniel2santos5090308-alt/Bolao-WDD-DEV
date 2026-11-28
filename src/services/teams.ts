@@ -73,6 +73,11 @@ export function getCanonicalTeamName(teamName: string): string {
   return alias ? TEAM_ALIASES[alias] : trimmed;
 }
 
+/** Times com escudo cadastrado, em ordem alfabetica (escolha do time do coracao). */
+export function listKnownTeams(): string[] {
+  return Object.keys(TEAM_LOGOS).sort((a, b) => a.localeCompare(b, 'pt-BR'));
+}
+
 /** Time da lista oficial (tem escudo cadastrado), depois de aplicar os apelidos. */
 export function isKnownTeam(teamName: string): boolean {
   return Boolean(TEAM_LOGOS[getCanonicalTeamName(teamName)]);

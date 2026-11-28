@@ -1,6 +1,7 @@
-import type { CSSProperties } from 'react';
+import { useState, type CSSProperties } from 'react';
 import { useCosmetics } from '../app/CosmeticsContext';
-import { colorOf, initialsOf, isImageValue, titleText } from '../services/cosmetics';
+import { avatarIcon, colorOf, initialsOf, isImageValue, titleText } from '../services/cosmetics';
+import { getTeamLogoUrl } from '../services/teams';
 
 interface PlayerNameProps {
   userId: string;
@@ -13,11 +14,15 @@ interface PlayerNameProps {
 }
 
 /**
- * Participante com o visual equipado (Fase 13): moldura no avatar, selo ao
- * lado do nome e titulo embaixo. Sem itens, mostra so iniciais e nome.
+ * Participante com o visual equipado: avatar (item da loja > escudo do time do
+ * coracao > iniciais), moldura em volta, selo ao lado do nome e titulo embaixo.
  */
 export function PlayerName({ userId, name, label, size = 'sm', showAvatar = true, showTitle = true }: PlayerNameProps) {
-  const { frame, badge, title } = useCosmetics(userId);
+  const { avatar, favoriteTeam, frame, badge, title } = useCosmetics(userId);
+  const [failedLogo, setFailedLogo] = useState('');
+  const teamLogo = favoriteTeam ? getTeamLogoUrl(favoriteTeam) : null;
+  const showTeam = !avatar && teamLogo && failedLogo !== teamLogo;
+  const avatarColor = colorOf(avatar);
   const frameColor = colorOf(frame);
   const badgeColor = colorOf(badge);
   const badgeImage = badge && isImageValue(badge.previewValue) ? badge.previewValue : '';
@@ -28,8 +33,19 @@ export function PlayerName({ userId, name, label, size = 'sm', showAvatar = true
   return (
     <span className={`player player--${size}`}>
       {showAvatar ? (
-        <span className={`player-avatar${frame ? ' has-frame' : ''}`} style={avatarStyle} title={frame ? `Moldura: ${frame.name}` : undefined} aria-hidden="true">
-          {initialsOf(name)}
+        <span
+          className={`player-avatar${frame ? ' has-frame' : ''}${avatar ? ' has-avatar' : ''}${showTeam ? ' has-team' : ''}`}
+          style={{ ...avatarStyle, ...(avatarColor ? { '--avatar-color': avatarColor } : {}) } as CSSProperties}
+          title={[avatar ? `Avatar: ${avatar.name}` : showTeam ? `Time do coração: ${favoriteTeam}` : '', frame ? `Moldura: ${frame.name}` : ''].filter(Boolean).join(' · ') || undefined}
+          aria-hidden="true"
+        >
+          {avatar ? (
+            isImageValue(avatar.previewValue) ? <img src={avatar.previewValue} alt="" /> : <i className={`bi ${avatarIcon(avatar)}`} />
+          ) : showTeam && teamLogo ? (
+            <img src={teamLogo} alt="" loading="lazy" referrerPolicy="no-referrer" onError={() => setFailedLogo(teamLogo)} />
+          ) : (
+            initialsOf(name)
+          )}
         </span>
       ) : null}
       <span className="player__text">
