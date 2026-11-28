@@ -275,6 +275,22 @@ test.describe('participante', () => {
     await expect(modal.getByLabel('Conquistas liberadas').getByText('Matador')).toBeVisible();
   });
 
+  test('ranking mostra os destaques da temporada', async ({ page, context }) => {
+    const state = await installMockSupabase(context, { loggedInAs: 'u1' });
+    state.challenges.push({ id: 'ch-9', season_key: '2027', round_id: 'r2', kind: 'round_duel', challenger_id: 'u3', opponent_id: 'u2', stake: 40, match_id: null, status: 'settled', winner_id: 'u3', result: {}, created_at: '2027-02-01T12:00:00Z' });
+    await page.goto('/#/ranking');
+    const panel = page.getByLabel('Destaques da temporada');
+    const scorer = panel.locator('.highlight-card', { hasText: 'Maior cravador' });
+    await expect(scorer.getByText('Bruno')).toBeVisible();
+    await expect(scorer.getByText('4 cravadas')).toBeVisible();
+    const king = panel.locator('.highlight-card', { hasText: 'Rei dos desafios' });
+    await expect(king.getByText('Carla')).toBeVisible();
+    await expect(king.getByText('1 desafio vencido · +40 WDD Coins')).toBeVisible();
+
+    await page.getByLabel('Escolher ranking').selectOption({ label: 'Rodada 1' });
+    await expect(page.getByLabel('Destaques da temporada')).toHaveCount(0);
+  });
+
   test('sair volta para o login', async ({ page, context }) => {
     await installMockSupabase(context, { loggedInAs: 'u1' });
     await page.goto('/#/perfil');

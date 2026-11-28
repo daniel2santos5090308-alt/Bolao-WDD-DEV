@@ -1,6 +1,9 @@
 import { useMemo, useState } from 'react';
 import { DetailsModal } from '../components/DetailsModal';
+import { HighlightsGrid } from '../components/HighlightsGrid';
 import { PlayerName } from '../components/PlayerName';
+import { useChallenges } from '../hooks/useChallenges';
+import { computeHighlights } from '../services/highlights';
 import { RaceChart } from '../components/RaceChart';
 import { RankingStats } from '../components/RankingPanel';
 import { useBolaoData } from '../hooks/useBolaoData';
@@ -33,6 +36,12 @@ export function RankingPage({ currentUser }: RankingPageProps) {
   const { ranking, loading: rankingLoading, error: rankingError } = useRanking(roundId, data?.version);
   const waiting = (loading && !data) || (rankingLoading && ranking.length === 0);
   const history = useRankingHistory(data?.version);
+  const { challenges } = useChallenges(data?.season?.key || '', data?.version);
+  // Destaques valem para a temporada inteira (ranking geral, nao o da rodada escolhida).
+  const { ranking: seasonRanking } = useRanking(null, data?.version);
+  const highlights = useMemo(() => computeHighlights(seasonRanking, history, challenges), [seasonRanking, history, challenges]);
+  const nameOf = (userId: string) => seasonRanking.find((item) => item.id === userId)?.name
+    || data?.users.find((user) => user.id === userId)?.name || 'Participante';
 
   // Movimento e ultimas 5 rodadas (so no ranking da temporada)
   const playedRounds = useMemo(() => [...new Set(history.map((row) => row.roundNumber))].sort((a, b) => a - b), [history]);
@@ -85,6 +94,8 @@ export function RankingPage({ currentUser }: RankingPageProps) {
           ))}
         </div>
       ) : null}
+
+      {scope === 'season' ? <HighlightsGrid highlights={highlights} nameOf={nameOf} /> : null}
 
       <section className="panel">
         <div className="table-wrap">
