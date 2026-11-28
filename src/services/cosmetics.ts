@@ -13,6 +13,10 @@ export interface Cosmetic {
 }
 
 export interface PlayerCosmetics {
+  /** Item do espaco "Avatar" (fica no lugar do escudo/iniciais). */
+  avatar?: Cosmetic;
+  /** Time do coracao (escudo no avatar quando nao ha item de avatar). */
+  favoriteTeam?: string;
   frame?: Cosmetic;
   badge?: Cosmetic;
   title?: Cosmetic;
@@ -21,14 +25,17 @@ export interface PlayerCosmetics {
 
 export const COSMETICS_CHANGED_EVENT = 'bolao:cosmetics-changed';
 
-const SLOT_BY_TYPE: Record<string, keyof PlayerCosmetics> = {
+type CosmeticSlot = 'avatar' | 'frame' | 'badge' | 'title' | 'skin';
+
+const SLOT_BY_TYPE: Record<string, CosmeticSlot> = {
+  profile_avatar: 'avatar',
   profile_frame: 'frame',
   profile_badge: 'badge',
   profile_title: 'title',
   match_card_skin: 'skin'
 };
 
-export function slotOf(itemType: string): keyof PlayerCosmetics | null {
+export function slotOf(itemType: string): CosmeticSlot | null {
   return SLOT_BY_TYPE[itemType] || null;
 }
 
@@ -76,6 +83,28 @@ export function skinAppliesTo(skin: Cosmetic | undefined, match: Pick<BolaoMatch
   if (!skin) return false;
   if (skin.code === 'card_bonus_glow') return Boolean(match.isBonus);
   return true;
+}
+
+/** Icone dos avatares sem imagem (os criados pelo admin com imagem usam a imagem). */
+const AVATAR_ICONS: Record<string, string> = {
+  avatar_golden_ball: 'bi-dribbble',
+  avatar_round_trophy: 'bi-trophy-fill'
+};
+
+export function avatarIcon(avatar: Cosmetic): string {
+  return AVATAR_ICONS[avatar.code] || 'bi-star-fill';
+}
+
+/** Mescla o time do coracao (get_favorite_teams) no visual de cada participante. */
+export function withFavoriteTeams(byUser: Record<string, PlayerCosmetics>, rows: Array<Record<string, unknown>>): Record<string, PlayerCosmetics> {
+  const result: Record<string, PlayerCosmetics> = { ...byUser };
+  rows.forEach((row) => {
+    const userId = String(row.user_id ?? '');
+    const team = String(row.favorite_team ?? '').trim();
+    if (!userId || !team) return;
+    result[userId] = { ...(result[userId] || {}), favoriteTeam: team };
+  });
+  return result;
 }
 
 /** Iniciais para o avatar ("Ana Paula" -> "AP"). */

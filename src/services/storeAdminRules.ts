@@ -1,6 +1,7 @@
 /** Admin da loja (Fase 14): regras puras do formulario de item. Mesmas regras do banco. */
 
 export const STORE_SLOTS: Array<{ value: string; label: string }> = [
+  { value: 'profile_avatar', label: 'Avatar (no lugar do escudo)' },
   { value: 'profile_frame', label: 'Moldura (anel no avatar)' },
   { value: 'profile_badge', label: 'Selo (ao lado do nome)' },
   { value: 'profile_title', label: 'Título (embaixo do nome)' },

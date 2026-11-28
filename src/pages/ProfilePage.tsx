@@ -1,10 +1,12 @@
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { useInstallPrompt } from '../hooks/useInstallPrompt';
 import { PlayerName } from '../components/PlayerName';
 import { AchievementList } from '../components/AchievementList';
 import { useAchievements } from '../hooks/useAchievements';
 import { useCosmetics } from '../app/CosmeticsContext';
-import { titleText, type PlayerCosmetics } from '../services/cosmetics';
+import { COSMETICS_CHANGED_EVENT, titleText } from '../services/cosmetics';
+import { listKnownTeams } from '../services/teams';
+import { requireSupabase } from '../services/supabase';
 import type { FormEvent } from 'react';
 import { updatePasswordWithCurrent } from '../services/auth';
 
@@ -72,6 +74,7 @@ export function ProfilePage({ currentUser }: ProfilePageProps) {
             <span>Nome <strong>{currentUser.name}</strong></span>
             <span>Perfil <strong>{currentUser.role === 'admin' ? 'Administrador' : 'Participante'}</strong></span>
           </div>
+          {currentUser.role === 'admin' ? null : <FavoriteTeamField userId={currentUser.id} />}
         </section>
 
         <ShowcaseCard userId={currentUser.id} />
@@ -143,7 +146,8 @@ function InstallCard() {
   );
 }
 
-const SLOT_LABELS: Array<[keyof PlayerCosmetics, string]> = [
+const SLOT_LABELS: Array<['avatar' | 'frame' | 'badge' | 'title' | 'skin', string]> = [
+  ['avatar', 'Avatar'],
   ['frame', 'Moldura'],
   ['badge', 'Selo'],
   ['title', 'Título'],
@@ -178,5 +182,47 @@ function ShowcaseCard({ userId }: { userId: string }) {
       <AchievementList achievements={achievements} />
       <p className="muted-text">Para trocar os itens, use Coins → Meu inventário.</p>
     </section>
+  );
+}
+
+/** Time do coracao: o escudo aparece no avatar quando nao ha item de avatar em uso. */
+function FavoriteTeamField({ userId }: { userId: string }) {
+  const { favoriteTeam } = useCosmetics(userId);
+  const [team, setTeam] = useState(favoriteTeam || '');
+  const [saving, setSaving] = useState(false);
+  const [feedback, setFeedback] = useState<{ tone: 'ok' | 'error'; text: string } | null>(null);
+
+  useEffect(() => {
+    setTeam(favoriteTeam || '');
+  }, [favoriteTeam]);
+
+  async function save(next: string) {
+    setTeam(next);
+    setSaving(true);
+    setFeedback(null);
+    try {
+      const { error } = await requireSupabase().rpc('set_favorite_team', { p_team: next || null });
+      if (error) throw error;
+      window.dispatchEvent(new Event(COSMETICS_CHANGED_EVENT));
+      setFeedback({ tone: 'ok', text: next ? `${next} é o seu time. O escudo já aparece no seu avatar.` : 'Time removido: o avatar volta para as iniciais.' });
+    } catch (err) {
+      setFeedback({ tone: 'error', text: err instanceof Error ? err.message : 'Não foi possível salvar o time.' });
+    } finally {
+      setSaving(false);
+    }
+  }
+
+  return (
+    <div className="favorite-team">
+      <label className="admin-field">
+        <span>Time do coração</span>
+        <select value={team} onChange={(event) => void save(event.target.value)} disabled={saving}>
+          <option value="">Nenhum (mostrar iniciais)</option>
+          {listKnownTeams().map((name) => <option key={name} value={name}>{name}</option>)}
+        </select>
+        <small>O escudo vira o seu avatar no ranking, nos desafios e no perfil. Um avatar da loja em uso fica por cima.</small>
+      </label>
+      {feedback ? <div className={`banner banner--${feedback.tone}`} role="status">{feedback.text}</div> : null}
+    </div>
   );
 }
