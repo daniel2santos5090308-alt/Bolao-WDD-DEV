@@ -5,6 +5,7 @@ import { ParticipantsAdmin } from '../components/ParticipantsAdmin';
 import { StoreAdmin } from '../components/StoreAdmin';
 import { ScheduleImport } from '../components/ScheduleImport';
 import { SeasonsAdmin } from '../components/SeasonsAdmin';
+import { StandingsModePanel, type StandingsMode } from '../components/StandingsModePanel';
 import { getCanonicalTeamName } from '../services/teams';
 import { StandingsLegend, StandingsTable } from '../components/StandingsTable';
 import { useBolaoData } from '../hooks/useBolaoData';
@@ -177,6 +178,8 @@ export function AdminPage() {
   const coinSettings = useCoinSettings(data?.season?.key || '');
 
   const [activeTab, setActiveTab] = useState<AdminTab>('jogos');
+  // Modo da classificacao da temporada (lido pelo painel ao abrir a aba)
+  const [standingsMode, setStandingsMode] = useState<StandingsMode | null>(null);
   const [message, setMessage] = useState('');
   const [error, setError] = useState('');
   const [roundName, setRoundName] = useState('');
@@ -628,7 +631,27 @@ export function AdminPage() {
       ) : null}
 
       {activeTab === 'pontuacao' ? <ScoringAdmin scoring={scoring} onChange={setScoringDraft} onSave={saveScoring} /> : null}
-      {activeTab === 'classificacao' ? <StandingsAdmin standingForm={standingForm} setStandingForm={setStandingForm} onSave={handleSaveStanding} csvText={csvText} setCsvText={setCsvText} csvPreview={csvPreview} previewCsv={previewCsv} saveCsv={saveCsv} standings={standings} deleteStanding={deleteStanding} /> : null}
+      {activeTab === 'classificacao' ? (
+        <div className="page-stack">
+          <StandingsModePanel
+            seasonKey={data?.season?.key || ''}
+            seasonName={data?.season?.name || 'temporada ativa'}
+            onModeLoaded={setStandingsMode}
+            onNotify={notify}
+            onFail={fail}
+            onChanged={bolaoData.refresh}
+          />
+          {standingsMode === 'manual' ? (
+            <StandingsAdmin standingForm={standingForm} setStandingForm={setStandingForm} onSave={handleSaveStanding} csvText={csvText} setCsvText={setCsvText} csvPreview={csvPreview} previewCsv={previewCsv} saveCsv={saveCsv} standings={standings} deleteStanding={deleteStanding} />
+          ) : standingsMode === 'auto' ? (
+            <section className="table-card" aria-label="Classificação calculada">
+              <header><h2>Classificação atual (calculada)</h2></header>
+              <StandingsLegend />
+              <StandingsTable standings={standings} emptyText="Nenhum jogo cadastrado nesta temporada ainda." />
+            </section>
+          ) : null}
+        </div>
+      ) : null}
       {activeTab === 'importar' ? <ScheduleImport seasonName={data?.season?.name || 'temporada ativa'} rounds={rounds} matches={matches} onNotify={notify} onFail={fail} onImported={syncAfterWrite} /> : null}
       {activeTab === 'loja' ? <StoreAdmin seasonKey={data?.season?.key || ''} seasonName={data?.season?.name || 'temporada ativa'} onNotify={notify} onFail={fail} /> : null}
       {activeTab === 'participantes' ? <ParticipantsAdmin seasonKey={data?.season?.key || ''} onNotify={notify} onFail={fail} onChanged={bolaoData.refresh} /> : null}
