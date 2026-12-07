@@ -36,6 +36,7 @@ Fonte oficial do schema a partir de 2026-11. A pasta `Querys/` fica só como his
 | `20261129100000_equip_items.sql` | Fase 13: equipar/remover itens (um por espaço) e `get_equipped_cosmetics` | pendente | jan/2027 |
 | `20261130100000_store_admin.sql` | Fase 14: regras do catálogo (espaço, raridade, código) e bucket público `store-items` para imagens (só admin envia) | pendente | jan/2027 |
 | `20261201100000_avatars.sql` | Avatares: time do coração (`set_favorite_team`, `get_favorite_teams`) e espaço "Avatar" na loja | pendente | jan/2027 |
+| `20261202100000_auto_standings.sql` | Classificação automática: `seasons.standings_mode`, `compute_standings`, recálculo por gatilho nos jogos, `set_standings_mode` (admin) | pendente | jan/2027 |
 
 Banco novo do zero: rode todas na ordem acima. É assim que a produção será instalada em jan/2027 (instalação limpa, sem o histórico de 2026). O CI confere isso em todo PR: o job **Banco do zero** sobe um Supabase local vazio, aplica todas as migrations e roda os testes abaixo.
 
@@ -56,6 +57,7 @@ Banco novo do zero: rode todas na ordem acima. É assim que a produção será i
 | `tests/fase13_check.sql` | Depois da migration da Fase 13 |
 | `tests/fase14_check.sql` | Depois da migration da Fase 14 |
 | `tests/avatars_check.sql` | Depois da migration dos avatares |
+| `tests/auto_standings_check.sql` | Depois da migration da classificação automática |
 
 Fase 14 no Supabase hospedado: se o SQL Editor recusar as policies de `storage.objects` (dono da tabela), crie o bucket `store-items` como público em **Storage** e as 3 policies (insert, update, delete para `authenticated` com `bucket_id = 'store-items' and public.is_admin()`) em **Storage → Policies**.
 
