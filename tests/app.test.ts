@@ -744,3 +744,20 @@ test('avatares: espaco avatar, time do coracao e lista de times', async () => {
   assert.ok(teams.includes('Vasco') && teams.includes('Atlético-MG'));
   assert.deepEqual(teams, [...teams].sort((a, b) => a.localeCompare(b, 'pt-BR')));
 });
+
+test('campeoes: agrupa por temporada (mais recente primeiro) e ordena o podio', async () => {
+  const { groupChampions } = await import('../src/services/champions.ts');
+  const rows = [
+    { season_key: '2026', position: 2, user_id: 'u2', player_name: 'Vice', points: '694', exact_hits: 15, near_misses: 76, bets_count: 187 },
+    { season_key: '2027', position: 1, user_id: null, player_name: 'Novo', points: 100, exact_hits: 1, near_misses: 2, bets_count: 3 },
+    { season_key: '2026', position: 1, user_id: 'u1', player_name: 'Campeao', points: 748, exact_hits: 29, near_misses: 61, bets_count: 176 },
+    { season_key: '2026', position: 3, user_id: 'u3', player_name: ' ', points: 1 }
+  ];
+  const result = groupChampions(rows, [{ key: '2026', name: 'Brasileirão 2026' }]);
+  assert.deepEqual(result.map((season) => season.seasonKey), ['2027', '2026']);
+  assert.equal(result[0].seasonName, 'Temporada 2027');
+  assert.equal(result[1].seasonName, 'Brasileirão 2026');
+  assert.deepEqual(result[1].podium.map((entry) => `${entry.position}:${entry.name}:${entry.points}`), ['1:Campeao:748', '2:Vice:694']);
+  assert.equal(result[0].podium[0].userId, null);
+  assert.deepEqual(groupChampions([]), []);
+});

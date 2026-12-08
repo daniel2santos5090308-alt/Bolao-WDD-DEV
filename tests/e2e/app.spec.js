@@ -515,6 +515,24 @@ test.describe('admin', () => {
     expect(state.seasons.find((season) => season.key === '2027').standings_mode).toBe('manual');
   });
 
+  test('galeria de campeões mostra o pódio das temporadas encerradas', async ({ page, context }) => {
+    const state = await installMockSupabase(context, { loggedInAs: 'u1' });
+    state.champions.push(
+      { season_key: '2026', position: 1, user_id: null, player_name: 'Campeão Antigo', points: 748, exact_hits: 29, near_misses: 61, bets_count: 176 },
+      { season_key: '2026', position: 2, user_id: null, player_name: 'Vice Antigo', points: 694, exact_hits: 15, near_misses: 76, bets_count: 187 }
+    );
+    await page.goto('/#/ranking');
+    const gallery = page.getByLabel('Galeria de campeões');
+    await expect(gallery.getByRole('heading', { name: 'Brasileirão 2026' })).toBeVisible();
+    const champion = gallery.locator('.champions__entry--1');
+    await expect(champion).toContainText('Campeão Antigo');
+    await expect(champion).toContainText('748');
+    await expect(gallery.locator('.champions__entry--2')).toContainText('Vice Antigo');
+
+    await page.getByLabel('Escolher ranking').selectOption({ index: 1 });
+    await expect(page.getByLabel('Galeria de campeões')).toHaveCount(0);
+  });
+
   test('lista de jogos abre na rodada atual', async ({ page, context }) => {
     await installMockSupabase(context, { loggedInAs: 'admin' });
     await page.goto('/#/admin');

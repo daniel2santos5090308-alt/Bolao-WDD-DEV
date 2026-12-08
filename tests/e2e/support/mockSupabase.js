@@ -65,6 +65,7 @@ function createState() {
     challenges: [],
     equipped: [],
     favoriteTeams: [],
+    champions: [],
     storeItems: storeItems.map((item) => ({ season_key: '2027', ...item })),
     achievements: [
       { code: 'challenges_won_3', name: 'Matador', description: 'Vencer 3 desafios', goal: 3, progress: 0, unlocked: false, sort_order: 10 },
@@ -342,7 +343,8 @@ async function installMockSupabase(context, options = {}) {
       coin_achievements: state.achievements,
       coin_user_items: state.userItems,
       coin_round_processes: [],
-      coin_challenges: state.challenges
+      coin_challenges: state.challenges,
+      season_champions: state.champions
     };
     if (!(table in tables)) return json([]);
 

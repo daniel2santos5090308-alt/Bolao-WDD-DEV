@@ -942,6 +942,90 @@ textarea {
   color: var(--gold-ink);
 }
 
+/* ---------- Ranking: galeria de campeões ---------- */
+.champions .panel__header h2 i {
+  color: var(--gold);
+}
+
+.champions__list,
+.champions__podium {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+
+.champions__list {
+  display: grid;
+  gap: 16px;
+}
+
+.champions__season-name {
+  margin: 0 0 8px;
+  font-family: var(--font-display);
+  font-size: 1.05rem;
+}
+
+.champions__podium {
+  display: grid;
+  grid-template-columns: minmax(0, 1.3fr) repeat(2, minmax(0, 1fr));
+  gap: 10px;
+}
+
+.champions__entry {
+  display: grid;
+  gap: 4px;
+  align-content: start;
+  min-width: 0;
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  background: var(--surface);
+  padding: 12px;
+}
+
+.champions__entry--1 {
+  border-color: rgba(242, 193, 78, 0.6);
+  background: linear-gradient(180deg, rgba(242, 193, 78, 0.18), transparent 80%), var(--surface);
+}
+
+.champions__medal {
+  color: var(--gold);
+  font-size: 0.78rem;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+}
+
+.champions__medal i {
+  margin-right: 4px;
+}
+
+.champions__points {
+  font-family: var(--font-display);
+  font-size: 1.4rem;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+}
+
+.champions__entry--1 .champions__points {
+  font-size: 1.8rem;
+}
+
+.champions__points small {
+  color: var(--muted);
+  font-family: var(--font-body);
+  font-size: 0.8rem;
+}
+
+.champions__stats {
+  font-size: 0.8rem;
+}
+
+@media (max-width: 640px) {
+  .champions__podium {
+    grid-template-columns: 1fr;
+  }
+}
+
 /* ---------- Ranking: página ---------- */
 .podium {
   display: grid;
