@@ -1,10 +1,12 @@
 import { useEffect, useRef, useState } from 'react';
 import { AppShell } from '../components/AppShell';
+import { WhatsNewModal } from '../components/WhatsNewModal';
 import { CosmeticsProvider } from './CosmeticsContext';
 import { appRoutes, parseRouteFromHash, type AppRoute } from './routes';
 import { AdminPage } from '../pages/AdminPage';
 import { CoinsPage } from '../pages/CoinsPage';
 import { DashboardPage } from '../pages/DashboardPage';
+import { HelpPage } from '../pages/HelpPage';
 import { LoginPage } from '../pages/LoginPage';
 import { ProfilePage } from '../pages/ProfilePage';
 import { RankingPage } from '../pages/RankingPage';
@@ -13,7 +15,24 @@ import { useActiveSeason } from '../hooks/useActiveSeason';
 import { useCoinWallet } from '../hooks/useCoinWallet';
 import { useChallengeInbox } from '../hooks/useChallenges';
 import { getCurrentUser, hasSupabaseAuthSession, logout } from '../services/auth';
+import { CURRENT_RELEASE, WHATS_NEW_STORAGE_KEY, shouldShowWhatsNew } from '../services/help';
 import { confirmDiscardUnsaved } from '../services/unsavedChanges';
+
+function readWhatsNewSeen(): string | null {
+  try {
+    return window.localStorage.getItem(WHATS_NEW_STORAGE_KEY);
+  } catch {
+    return null;
+  }
+}
+
+function markWhatsNewSeen() {
+  try {
+    window.localStorage.setItem(WHATS_NEW_STORAGE_KEY, CURRENT_RELEASE.id);
+  } catch {
+    // Sem armazenamento (aba anonima): mostra de novo na proxima vez, sem erro.
+  }
+}
 
 export function App() {
   const [currentUser, setCurrentUser] = useState<BolaoUser | null>(() => getCurrentUser());
@@ -26,6 +45,7 @@ export function App() {
   const seasonKey = season?.key || '';
   const coinWallet = useCoinWallet(isAdmin ? '' : currentUser?.id || '', seasonKey);
   const challengeInbox = useChallengeInbox(isAdmin ? '' : currentUser?.id || '', seasonKey);
+  const [showWhatsNew, setShowWhatsNew] = useState(() => shouldShowWhatsNew(readWhatsNewSeen()));
 
   // Perfil salvo, mas a sessao do Supabase expirou: volta para o login.
   useEffect(() => {
@@ -79,6 +99,16 @@ export function App() {
 
   if (!currentUser) return <LoginPage onLogin={handleLogin} />;
 
+  function closeWhatsNew() {
+    markWhatsNewSeen();
+    setShowWhatsNew(false);
+  }
+
+  function openHelpFromWhatsNew() {
+    closeWhatsNew();
+    handleNavigate('ajuda');
+  }
+
   function handleNavigate(route: AppRoute) {
     if (route !== activeRoute && !confirmDiscardUnsaved()) return;
     activeRouteRef.current = route;
@@ -119,10 +149,13 @@ export function App() {
         <ProfilePage currentUser={currentUser} />
       ) : activeRoute === 'admin' ? (
         <AdminPage />
+      ) : activeRoute === 'ajuda' ? (
+        <HelpPage currentUser={currentUser} seasonKey={seasonKey} onShowWhatsNew={() => setShowWhatsNew(true)} />
       ) : (
         <DashboardPage currentUser={currentUser} availableBalance={coinWallet.availableBalance} onNavigate={handleNavigate} />
       )}
     </AppShell>
+    {showWhatsNew ? <WhatsNewModal release={CURRENT_RELEASE} onClose={closeWhatsNew} onOpenHelp={openHelpFromWhatsNew} /> : null}
     </CosmeticsProvider>
   );
 }

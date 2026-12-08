@@ -32,7 +32,8 @@ with checks (ordem, migration, aplicada) as (
     (23, '20261201100000_avatars', exists (select 1 from information_schema.columns where table_schema = 'public' and table_name = 'profiles' and column_name = 'favorite_team')),
     (24, '20261202100000_auto_standings', exists (select 1 from information_schema.columns where table_schema = 'public' and table_name = 'seasons' and column_name = 'standings_mode')),
     (25, '20261208100000_season_champions', to_regclass('public.season_champions') is not null
-                                           and exists (select 1 from pg_proc where proname = 'activate_season' and pronamespace = 'public'::regnamespace and prosrc like '%record_season_podium%'))
+                                           and exists (select 1 from pg_proc where proname = 'activate_season' and pronamespace = 'public'::regnamespace and prosrc like '%record_season_podium%')),
+    (26, '20261209100000_scoring_2027', exists (select 1 from information_schema.columns where table_schema = 'public' and table_name = 'scoring_settings' and column_name = 'near_miss_points' and column_default like '6%'))
 )
 select ordem, migration, case when aplicada then 'OK' else 'FALHOU (falta rodar)' end as status
 from checks

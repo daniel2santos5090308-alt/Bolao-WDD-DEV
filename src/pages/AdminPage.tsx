@@ -73,7 +73,7 @@ const coinFields: Array<{ key: keyof Omit<CoinSettings, 'seasonKey'>; label: str
 const defaultScoring: BolaoScoringSettings = {
   id: 'default',
   exactScorePoints: 10,
-  nearMissPoints: 7,
+  nearMissPoints: 6,
   wrongPoints: 0,
   bonusMultiplier: 2,
   bonusEnabled: true

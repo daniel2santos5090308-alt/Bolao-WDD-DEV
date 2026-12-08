@@ -1,4 +1,5 @@
 import { useEffect, useState } from 'react';
+import { HelpLink } from '../components/HelpLink';
 import { useInstallPrompt } from '../hooks/useInstallPrompt';
 import { PlayerName } from '../components/PlayerName';
 import { AchievementList } from '../components/AchievementList';
@@ -121,7 +122,7 @@ function InstallCard() {
     <section className="admin-panel install-card">
       <header>
         <div>
-          <h2>App no celular</h2>
+          <div className="title-help"><h2>App no celular</h2><HelpLink topic="app" label="app no celular" /></div>
           <p>Ícone na tela inicial, abre em tela cheia e rápido.</p>
         </div>
       </header>
@@ -164,7 +165,7 @@ function ShowcaseCard({ userId }: { userId: string }) {
     <section className="admin-panel profile-showcase" aria-label="Vitrine">
       <header>
         <div>
-          <h2>Vitrine</h2>
+          <div className="title-help"><h2>Vitrine</h2><HelpLink topic="loja" label="loja e avatar" /></div>
           <p>{unlocked} de {achievements.length || 5} conquistas liberadas. Os itens em uso aparecem para todos no ranking e nos desafios.</p>
         </div>
       </header>

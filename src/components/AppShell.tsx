@@ -18,7 +18,7 @@ interface AppShellProps {
 
 export function AppShell({ children, currentUser, seasonName, challengeInbox = 0, activeRoute, coinBalance, coinLoading = false, onNavigate, onLogout }: AppShellProps) {
   const isAdmin = currentUser.role === 'admin';
-  const visibleRoutes = appRoutes.filter((route) => !route.adminOnly || isAdmin);
+  const visibleRoutes = appRoutes.filter((route) => !route.hidden && (!route.adminOnly || isAdmin));
   const updateAvailable = useAppUpdate();
 
   return (
@@ -57,6 +57,15 @@ export function AppShell({ children, currentUser, seasonName, challengeInbox = 0
               <strong>{coinLoading ? '…' : coinBalance.toLocaleString('pt-BR')}</strong>
             </button>
           ) : null}
+          <button
+            type="button"
+            className={`ghost-button help-button${activeRoute === 'ajuda' ? ' is-active' : ''}`}
+            onClick={() => onNavigate('ajuda')}
+            aria-label="Ajuda"
+            title="Ajuda: como funciona o bolão"
+          >
+            <i className="bi bi-question-circle" aria-hidden="true" />
+          </button>
           <span className="topbar__user">{currentUser.name}</span>
           <button type="button" className="ghost-button" onClick={onLogout} aria-label="Sair">
             <i className="bi bi-box-arrow-right" aria-hidden="true" />

@@ -2846,3 +2846,206 @@ textarea {
   gap: 8px;
   margin-top: 12px;
 }
+
+/* ---------- Ajuda: "?" no topo e nas telas ---------- */
+.help-button {
+  padding-inline: 10px;
+  font-size: 1.1rem;
+}
+
+.help-button.is-active {
+  color: var(--gold);
+}
+
+.title-help {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-width: 0;
+}
+
+.title-help > h1,
+.title-help > h2 {
+  margin: 0;
+}
+
+.help-link {
+  display: inline-grid;
+  place-items: center;
+  flex: none;
+  width: 26px;
+  height: 26px;
+  border-radius: 50%;
+  color: var(--muted);
+  font-size: 1rem;
+  text-decoration: none;
+}
+
+.help-link:hover,
+.help-link:focus-visible {
+  background: var(--gold-soft);
+  color: var(--gold);
+}
+
+/* ---------- Ajuda: página ---------- */
+.help-list {
+  display: grid;
+  gap: 10px;
+}
+
+.help-section {
+  padding: 0;
+  scroll-margin-top: 80px;
+}
+
+.help-section summary {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 14px 16px;
+  cursor: pointer;
+  font-family: var(--font-display);
+  font-size: 1.05rem;
+  font-weight: 700;
+  list-style: none;
+}
+
+.help-section summary::-webkit-details-marker {
+  display: none;
+}
+
+.help-section summary > .bi:first-child {
+  color: var(--gold);
+}
+
+.help-section__chevron {
+  margin-left: auto;
+  color: var(--muted);
+  transition: transform 0.2s ease;
+}
+
+.help-section[open] .help-section__chevron {
+  transform: rotate(180deg);
+}
+
+.help-section__body {
+  display: grid;
+  gap: 10px;
+  padding: 0 16px 16px;
+  line-height: 1.5;
+}
+
+.help-section__body p,
+.help-section__body ul {
+  margin: 0;
+}
+
+.help-section__body ul {
+  padding-left: 20px;
+}
+
+.help-section__body li + li {
+  margin-top: 6px;
+}
+
+.help-section__body .help-values {
+  display: grid;
+  gap: 6px;
+  padding: 0;
+  list-style: none;
+}
+
+.help-values li {
+  display: flex;
+  justify-content: space-between;
+  gap: 12px;
+  margin: 0;
+  border-bottom: 1px solid var(--line);
+  padding-bottom: 6px;
+}
+
+.help-values li + li {
+  margin-top: 0;
+}
+
+.help-values strong {
+  color: var(--gold);
+  white-space: nowrap;
+}
+
+/* ---------- Novidades (pop-up) ---------- */
+.whats-new {
+  position: relative;
+  display: grid;
+  justify-items: center;
+  gap: 12px;
+  width: min(440px, 100%);
+  border: 1px solid var(--line-strong);
+  border-radius: var(--radius);
+  background: linear-gradient(180deg, rgba(242, 193, 78, 0.14), transparent 60%), var(--surface);
+  box-shadow: var(--shadow);
+  padding: 28px 20px 20px;
+  text-align: center;
+}
+
+.whats-new h2 {
+  margin: 0;
+  font-family: var(--font-display);
+  font-size: 1.4rem;
+}
+
+.whats-new p {
+  margin: 0;
+  color: var(--muted);
+  line-height: 1.5;
+}
+
+.whats-new__close {
+  position: absolute;
+  top: 8px;
+  right: 8px;
+  padding: 6px 10px;
+}
+
+.whats-new__icon {
+  display: grid;
+  place-items: center;
+  width: 64px;
+  height: 64px;
+  border-radius: 50%;
+  background: var(--gold-soft);
+  color: var(--gold);
+  font-size: 1.9rem;
+}
+
+.whats-new__dots {
+  display: flex;
+  gap: 6px;
+}
+
+.whats-new__dots span {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: var(--line-strong);
+}
+
+.whats-new__dots span.is-active {
+  background: var(--gold);
+}
+
+.whats-new__actions {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 8px;
+  width: 100%;
+  margin-top: 4px;
+}
+
+.whats-new__end {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  gap: 8px;
+}

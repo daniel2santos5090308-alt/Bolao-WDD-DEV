@@ -1,4 +1,5 @@
 import { useMemo, useState } from 'react';
+import { HelpLink } from '../components/HelpLink';
 import { DetailsModal } from '../components/DetailsModal';
 import { ChampionsGallery } from '../components/ChampionsGallery';
 import { HighlightsGrid } from '../components/HighlightsGrid';
@@ -68,7 +69,7 @@ export function RankingPage({ currentUser }: RankingPageProps) {
       <header className="page-header">
         <div>
           <span className="eyebrow">{data?.season?.name || 'Temporada'}</span>
-          <h1>Ranking</h1>
+          <div className="title-help"><h1>Ranking</h1><HelpLink topic="pontuacao" label="pontuação e desempate" /></div>
           <p>{scope === 'season' ? 'Classificação geral do bolão na temporada.' : `Pontuação da ${selectedRound?.name || 'rodada'}.`}</p>
         </div>
         <div className="page-header__actions">

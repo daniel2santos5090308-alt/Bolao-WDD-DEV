@@ -1,4 +1,5 @@
 import { useEffect, useMemo, useState } from 'react';
+import { HelpLink } from '../components/HelpLink';
 import type { CSSProperties } from 'react';
 import type { CoinTransaction } from '../hooks/useCoinTransactions';
 import { useCoinTransactions } from '../hooks/useCoinTransactions';
@@ -162,7 +163,7 @@ export function CoinsPage({
       <div className="coins-hero">
         <div>
           <span className="eyebrow">WDD Coins</span>
-          <h1>Carteira e extrato</h1>
+          <div className="title-help"><h1>Carteira e extrato</h1><HelpLink topic="coins" label="WDD Coins" /></div>
           <p>Seu saldo, a loja e tudo o que entrou e saiu nesta temporada.</p>
         </div>
       </div>
@@ -187,7 +188,7 @@ export function CoinsPage({
       <section className="coin-ledger" aria-label="Conquistas">
         <header>
           <div>
-            <h2>Conquistas</h2>
+            <div className="title-help"><h2>Conquistas</h2><HelpLink topic="conquistas" label="conquistas" /></div>
             <p>Calculadas pelo sistema. Cada conquista libera um item de futebol na loja.</p>
           </div>
         </header>
@@ -198,7 +199,7 @@ export function CoinsPage({
       <section className="coin-ledger">
         <header>
           <div>
-            <h2>Loja WDD</h2>
+            <div className="title-help"><h2>Loja WDD</h2><HelpLink topic="loja" label="loja e avatar" /></div>
             <p>Itens visuais comprados com WDD Coins. Itens de futebol são liberados por conquistas.</p>
           </div>
           <button type="button" onClick={store.load} disabled={store.loading}>

@@ -38,6 +38,7 @@ Fonte oficial do schema a partir de 2026-11. A pasta `Querys/` fica só como his
 | `20261201100000_avatars.sql` | Avatares: time do coração (`set_favorite_team`, `get_favorite_teams`) e espaço "Avatar" na loja | ✅ conferido 2026-12-08 | jan/2027 |
 | `20261202100000_auto_standings.sql` | Classificação automática: `seasons.standings_mode`, `compute_standings`, recálculo por gatilho nos jogos, `set_standings_mode` (admin) | ✅ 2026-12-08 | jan/2027 |
 | `20261208100000_season_champions.sql` | Galeria de campeões: `season_champions` (pódio final por temporada, leitura para todos), `record_season_podium` (interno) e `activate_season` grava o pódio da temporada que encerra | ✅ conferido 2026-12-08 | jan/2027 |
+| `20261209100000_scoring_2027.sql` | Pontuação de 2027: "na trave" vale 6 pontos (só troca se ainda estiver no padrão 7) | pendente | jan/2027 |
 
 > **DEV, Fase 10:** a migration `20261120100000_coins_continuous.sql` não tinha sido rodada no DEV e foi completada em 2026-12-08 só com as partes que faltavam. Rodar o arquivo original depois das Fases 11 e 12 desfaria parte delas (tipo de lançamento `challenge_loss` e a compra da loja). Num banco novo (CI, produção na Fase 9), rode todas as migrations na ordem normalmente. Para conferir qualquer banco, use `tests/migrations_status_check.sql`.
 

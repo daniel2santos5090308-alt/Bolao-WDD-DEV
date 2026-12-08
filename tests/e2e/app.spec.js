@@ -533,6 +533,37 @@ test.describe('admin', () => {
     await expect(page.getByLabel('Galeria de campeões')).toHaveCount(0);
   });
 
+  test('novidades aparecem uma vez e levam à Ajuda', async ({ page, context }) => {
+    await installMockSupabase(context, { loggedInAs: 'u1', showWhatsNew: true });
+    await page.goto('/#/jogos');
+    const dialog = page.getByRole('dialog', { name: 'Bem-vindo ao Bolão 2027' });
+    await expect(dialog).toBeVisible();
+    for (let step = 0; step < 4; step += 1) await page.getByRole('button', { name: 'Próximo' }).click();
+    await expect(page.getByRole('dialog', { name: 'Ficou com dúvida?' })).toBeVisible();
+    await page.getByRole('button', { name: 'Abrir a Ajuda' }).click();
+    await expect(page.getByRole('heading', { name: 'Como funciona o bolão' })).toBeVisible();
+
+    await page.reload();
+    await expect(page.getByRole('heading', { name: 'Como funciona o bolão' })).toBeVisible();
+    await expect(page.getByRole('dialog')).toHaveCount(0);
+  });
+
+  test('ajuda mostra a pontuação configurada e os "?" abrem a seção certa', async ({ page, context }) => {
+    await installMockSupabase(context, { loggedInAs: 'u1' });
+    await page.goto('/#/jogos');
+    await page.getByRole('button', { name: 'Ajuda', exact: true }).click();
+    await page.getByText('Pontuação e ranking').click();
+    const scoring = page.locator('#ajuda-pontuacao');
+    await expect(scoring.getByRole('row', { name: /Resultado certo/ })).toContainText('6 pontos');
+    await expect(scoring.getByRole('row', { name: /Placar exato/ })).toContainText('10 pontos');
+
+    await page.goto('/#/coins');
+    await page.getByRole('link', { name: 'Ajuda: conquistas' }).click();
+    await expect(page).toHaveURL(/#\/ajuda\/conquistas$/);
+    await expect(page.locator('#ajuda-conquistas')).toHaveAttribute('open', '');
+    await expect(page.locator('#ajuda-loja')).not.toHaveAttribute('open', '');
+  });
+
   test('lista de jogos abre na rodada atual', async ({ page, context }) => {
     await installMockSupabase(context, { loggedInAs: 'admin' });
     await page.goto('/#/admin');

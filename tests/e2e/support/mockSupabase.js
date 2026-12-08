@@ -90,7 +90,7 @@ function snapshotFor(state, userId) {
       id: `s${index}`, position: index + 1, team, points: 30 - index * 2, played: 12, wins: 9 - Math.floor(index / 2),
       draws: index % 3, losses: index % 4, goals_for: 20 - index, goals_against: 8 + index, goal_diff: 12 - index * 2, season_key: '2027'
     })),
-    scoring_settings: { id: 'default', exact_score_points: 10, near_miss_points: 7, wrong_points: 0, bonus_multiplier: 2, bonus_enabled: true },
+    scoring_settings: { id: 'default', exact_score_points: 10, near_miss_points: 6, wrong_points: 0, bonus_multiplier: 2, bonus_enabled: true },
     my_bets: state.savedBets.filter((bet) => bet.user_id === userId)
   };
 }
@@ -137,11 +137,17 @@ function applyEqFilters(rows, searchParams) {
 /**
  * Instala o Supabase simulado no contexto do Playwright.
  * @param {import('@playwright/test').BrowserContext} context
- * @param {{ loggedInAs?: string }} [options] id do usuario ja logado (pula a tela de login)
+ * @param {{ loggedInAs?: string, showWhatsNew?: boolean }} [options] id do usuario ja logado (pula a tela de login);
+ *   showWhatsNew mostra o pop-up de novidades (nos outros testes ele fica marcado como visto)
  */
 async function installMockSupabase(context, options = {}) {
   const state = createState();
   let currentUserId = options.loggedInAs || null;
+
+  // Mesmo valor de CURRENT_RELEASE.id em src/services/help.ts
+  if (!options.showWhatsNew) {
+    await context.addInitScript(() => localStorage.setItem('bolao_wdd_whats_new_seen', '2027-01'));
+  }
 
   if (options.loggedInAs) {
     const user = users.find((entry) => entry.id === options.loggedInAs);

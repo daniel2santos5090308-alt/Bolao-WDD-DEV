@@ -1,4 +1,5 @@
 import { StandingsLegend, StandingsTable } from '../components/StandingsTable';
+import { HelpLink } from '../components/HelpLink';
 import { useBolaoData } from '../hooks/useBolaoData';
 
 export function StandingsPage() {
@@ -10,7 +11,7 @@ export function StandingsPage() {
       <header className="page-header">
         <div>
           <span className="eyebrow">{data?.season?.name || 'Brasileirão'}</span>
-          <h1>Tabela</h1>
+          <div className="title-help"><h1>Tabela</h1><HelpLink topic="tabela" label="tabela" /></div>
           <p>Classificação do campeonato, atualizada a cada resultado lançado.</p>
         </div>
         <div className="page-header__actions">
