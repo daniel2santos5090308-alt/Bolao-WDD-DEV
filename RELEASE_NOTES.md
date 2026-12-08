@@ -1,5 +1,25 @@
 # Release Notes
 
+## v3.18.0-dev - 2026-12-08
+
+Galeria de campeões: o pódio final de cada temporada fica guardado no Ranking. Somente DEV; produção recebe na janela de 23–24/01/2027.
+
+### Ranking
+
+- Novo card **Galeria de campeões** no ranking da temporada, com campeão, vice e 3º lugar de cada temporada encerrada (pontos, cravadas e na trave). A temporada mais recente aparece primeiro.
+- O pódio é gravado sozinho quando o admin ativa a temporada seguinte. Um pódio já gravado não é apagado se a temporada não tiver mais palpites (temporada arquivada).
+- O pódio de 2026 entra por um script SQL gerado do backup, fora do repositório.
+
+### Banco de dados
+
+- `20261208100000_season_champions.sql` (pendente no DEV): tabela `season_champions` (todos leem, só o banco grava), `record_season_podium` (interno) e `activate_season` passa a gravar o pódio.
+- Teste `supabase/tests/champions_check.sql` (8 verificações).
+- `20261202100000_auto_standings.sql` marcada como aplicada no DEV (2026-12-08).
+
+### Testes
+
+- E2E: novo teste da galeria de campeões. Novo teste unitário do agrupamento por temporada.
+
 ## v3.17.0-dev - 2026-12-07
 
 Classificação automática: a Tabela passa a acompanhar os resultados dos jogos. Somente DEV; produção recebe na janela de 23–24/01/2027.
