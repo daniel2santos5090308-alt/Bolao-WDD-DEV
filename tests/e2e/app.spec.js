@@ -496,6 +496,25 @@ test.describe('admin', () => {
     expect(state.storeItems.some((item) => item.id === 'i1')).toBe(true);
   });
 
+  test('classificação automática: admin vê a tabela calculada e pode passar para manual', async ({ page, context }) => {
+    const state = await installMockSupabase(context, { loggedInAs: 'admin' });
+    await page.goto('/#/admin');
+    await page.getByRole('button', { name: 'Classificação', exact: true }).click();
+    const panel = page.getByLabel('Modo da classificação');
+    await expect(panel.getByRole('heading', { name: 'Classificação automática' })).toBeVisible();
+    await expect(page.getByLabel('Classificação calculada').locator('.standings-table')).toBeVisible();
+    await expect(page.getByRole('heading', { name: 'Atualização via CSV' })).toHaveCount(0);
+
+    page.once('dialog', (dialog) => {
+      expect(dialog.message()).toContain('classificação manual');
+      return dialog.accept();
+    });
+    await panel.getByRole('button', { name: 'Usar modo manual' }).click();
+    await expect(panel.getByRole('heading', { name: 'Classificação manual' })).toBeVisible();
+    await expect(page.getByRole('heading', { name: 'Atualização via CSV' })).toBeVisible();
+    expect(state.seasons.find((season) => season.key === '2027').standings_mode).toBe('manual');
+  });
+
   test('lista de jogos abre na rodada atual', async ({ page, context }) => {
     await installMockSupabase(context, { loggedInAs: 'admin' });
     await page.goto('/#/admin');

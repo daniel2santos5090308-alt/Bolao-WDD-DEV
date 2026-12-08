@@ -72,7 +72,7 @@ function createState() {
     ],
     seasons: [
       { key: '2026', name: 'Brasileirão 2026', starts_on: null, ends_on: '2026-12-06', is_active: false },
-      { key: '2027', name: 'Brasileirão 2027', starts_on: '2027-01-27', ends_on: null, is_active: true }
+      { key: '2027', name: 'Brasileirão 2027', starts_on: '2027-01-27', ends_on: null, is_active: true, standings_mode: 'auto' }
     ]
   };
 }
@@ -219,6 +219,11 @@ async function installMockSupabase(context, options = {}) {
     // Visual dos participantes (Fase 13)
     if (path === '/rest/v1/rpc/get_equipped_cosmetics') return json(state.equipped);
     if (path === '/rest/v1/rpc/get_favorite_teams') return json(state.favoriteTeams);
+    if (path === '/rest/v1/rpc/set_standings_mode') {
+      const season = state.seasons.find((item) => item.key === body.p_season_key);
+      if (season) season.standings_mode = body.p_mode;
+      return json(body.p_mode);
+    }
     if (path === '/rest/v1/rpc/set_favorite_team') {
       state.favoriteTeams = state.favoriteTeams.filter((row) => row.user_id !== currentUserId);
       if (body.p_team) state.favoriteTeams.push({ user_id: currentUserId, favorite_team: body.p_team });

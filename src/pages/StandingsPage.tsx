@@ -11,7 +11,7 @@ export function StandingsPage() {
         <div>
           <span className="eyebrow">{data?.season?.name || 'Brasileirão'}</span>
           <h1>Tabela</h1>
-          <p>Classificação do campeonato, atualizada pelo admin.</p>
+          <p>Classificação do campeonato, atualizada a cada resultado lançado.</p>
         </div>
         <div className="page-header__actions">
           <button type="button" className="ghost-button" onClick={refresh} disabled={loading}>

@@ -1,5 +1,26 @@
 # Release Notes
 
+## v3.17.0-dev - 2026-12-07
+
+Classificação automática: a Tabela passa a acompanhar os resultados dos jogos. Somente DEV; produção recebe na janela de 23–24/01/2027.
+
+### Tabela
+
+- No modo **automático** (padrão das temporadas novas), o banco recalcula a classificação sempre que um placar é lançado, corrigido ou apagado: 3 pontos por vitória e 1 por empate. O desempate segue esta ordem: pontos, vitórias, saldo de gols, gols pró, confronto direto e nome.
+- **Admin → Classificação** mostra o modo atual e permite trocar entre automático e manual (com confirmação). No automático, a aba mostra a tabela calculada. No manual, continuam o cadastro e o CSV de antes.
+- As temporadas que já tinham classificação cadastrada (2026) ficam no modo **manual**, para não perder a tabela atual.
+- Para a tabela automática ficar certa, todos os jogos do campeonato precisam estar cadastrados com resultado.
+
+### Banco de dados
+
+- `20261202100000_auto_standings.sql` (pendente no DEV): `seasons.standings_mode`, `compute_standings`, `refresh_auto_standings` (sem acesso para participantes), gatilhos em `matches` e `set_standings_mode` (só admin).
+- Teste `supabase/tests/auto_standings_check.sql` (9 verificações).
+
+### Outros
+
+- Perfil: o erro ao salvar o time do coração agora mostra a mensagem real do banco.
+- E2E: novo teste do modo da classificação no admin.
+
 ## v3.16.0-dev - 2026-11-28
 
 Avatares: o círculo com iniciais vira identidade de futebol. Somente DEV; produção recebe na janela de 23–24/01/2027.
