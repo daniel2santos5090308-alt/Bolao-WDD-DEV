@@ -6,7 +6,7 @@
 export const DEFAULT_SCORING_SETTINGS: BolaoScoringSettings = {
   id: 'default',
   exactScorePoints: 10,
-  nearMissPoints: 7,
+  nearMissPoints: 6,
   correctResultPoints: 5,
   wrongPoints: 0,
   nearMissGoalDiff: 1,
