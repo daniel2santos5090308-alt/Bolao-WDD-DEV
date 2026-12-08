@@ -28,16 +28,18 @@ Fonte oficial do schema a partir de 2026-11. A pasta `Querys/` fica só como his
 | `20261116110000_ranking_history.sql` | Visual novo: histórico do ranking (setas, últimas rodadas, corrida pelo título) | ✅ 2026-11-16 | jan/2027 |
 | `20261116120000_season_names.sql` | Nome das temporadas com acento | ✅ 2026-11-16 | jan/2027 |
 | `20261117100000_coin_texts_accents.sql` | Fase 4: textos de WDD Coins com acento (extrato, erros, item da loja) | ✅ 2026-11-15 | jan/2027 |
-| `20261118100000_season_admin.sql` | Fase 5: admin cria e ativa temporadas (`create_season`, `activate_season`) | pendente | jan/2027 |
-| `20261119100000_participants.sql` | Fase 7: `profiles.active` (conta desativada pelo admin) | pendente | jan/2027 |
-| `20261120100000_coins_continuous.sql` | Fase 10: Coins não zeram (saldo transportado ao ativar temporada), bônus de boas-vindas uma vez, itens permanentes | pendente | jan/2027 |
-| `20261127100000_challenges.sql` | Fase 11: desafios entre participantes (`coin_challenges`, criar/responder/cancelar, liquidação automática ao processar a rodada) | pendente | jan/2027 |
-| `20261128100000_achievements.sql` | Fase 12: conquistas (`coin_achievements`, `get_achievements`) e itens de futebol liberados por conquista | pendente | jan/2027 |
-| `20261129100000_equip_items.sql` | Fase 13: equipar/remover itens (um por espaço) e `get_equipped_cosmetics` | pendente | jan/2027 |
-| `20261130100000_store_admin.sql` | Fase 14: regras do catálogo (espaço, raridade, código) e bucket público `store-items` para imagens (só admin envia) | pendente | jan/2027 |
-| `20261201100000_avatars.sql` | Avatares: time do coração (`set_favorite_team`, `get_favorite_teams`) e espaço "Avatar" na loja | pendente | jan/2027 |
+| `20261118100000_season_admin.sql` | Fase 5: admin cria e ativa temporadas (`create_season`, `activate_season`) | ✅ conferido 2026-12-08 | jan/2027 |
+| `20261119100000_participants.sql` | Fase 7: `profiles.active` (conta desativada pelo admin) | ✅ conferido 2026-12-08 | jan/2027 |
+| `20261120100000_coins_continuous.sql` | Fase 10: Coins não zeram (saldo transportado ao ativar temporada), bônus de boas-vindas uma vez, itens permanentes | ✅ conferido 2026-12-08 | jan/2027 |
+| `20261127100000_challenges.sql` | Fase 11: desafios entre participantes (`coin_challenges`, criar/responder/cancelar, liquidação automática ao processar a rodada) | ✅ conferido 2026-12-08 | jan/2027 |
+| `20261128100000_achievements.sql` | Fase 12: conquistas (`coin_achievements`, `get_achievements`) e itens de futebol liberados por conquista | ✅ conferido 2026-12-08 | jan/2027 |
+| `20261129100000_equip_items.sql` | Fase 13: equipar/remover itens (um por espaço) e `get_equipped_cosmetics` | ✅ conferido 2026-12-08 | jan/2027 |
+| `20261130100000_store_admin.sql` | Fase 14: regras do catálogo (espaço, raridade, código) e bucket público `store-items` para imagens (só admin envia) | ✅ conferido 2026-12-08 | jan/2027 |
+| `20261201100000_avatars.sql` | Avatares: time do coração (`set_favorite_team`, `get_favorite_teams`) e espaço "Avatar" na loja | ✅ conferido 2026-12-08 | jan/2027 |
 | `20261202100000_auto_standings.sql` | Classificação automática: `seasons.standings_mode`, `compute_standings`, recálculo por gatilho nos jogos, `set_standings_mode` (admin) | ✅ 2026-12-08 | jan/2027 |
-| `20261208100000_season_champions.sql` | Galeria de campeões: `season_champions` (pódio final por temporada, leitura para todos), `record_season_podium` (interno) e `activate_season` grava o pódio da temporada que encerra | pendente | jan/2027 |
+| `20261208100000_season_champions.sql` | Galeria de campeões: `season_champions` (pódio final por temporada, leitura para todos), `record_season_podium` (interno) e `activate_season` grava o pódio da temporada que encerra | ✅ conferido 2026-12-08 | jan/2027 |
+
+> **DEV, Fase 10:** a migration `20261120100000_coins_continuous.sql` não tinha sido rodada no DEV e foi completada em 2026-12-08 só com as partes que faltavam. Rodar o arquivo original depois das Fases 11 e 12 desfaria parte delas (tipo de lançamento `challenge_loss` e a compra da loja). Num banco novo (CI, produção na Fase 9), rode todas as migrations na ordem normalmente. Para conferir qualquer banco, use `tests/migrations_status_check.sql`.
 
 Banco novo do zero: rode todas na ordem acima. É assim que a produção será instalada em jan/2027 (instalação limpa, sem o histórico de 2026). O CI confere isso em todo PR: o job **Banco do zero** sobe um Supabase local vazio, aplica todas as migrations e roda os testes abaixo.
 
@@ -60,6 +62,7 @@ Banco novo do zero: rode todas na ordem acima. É assim que a produção será i
 | `tests/avatars_check.sql` | Depois da migration dos avatares |
 | `tests/auto_standings_check.sql` | Depois da migration da classificação automática |
 | `tests/champions_check.sql` | Depois da migration da galeria de campeões |
+| `tests/migrations_status_check.sql` | A qualquer momento: mostra quais migrations o banco tem (OK) e quais faltam (FALHOU) |
 
 Fase 14 no Supabase hospedado: se o SQL Editor recusar as policies de `storage.objects` (dono da tabela), crie o bucket `store-items` como público em **Storage** e as 3 policies (insert, update, delete para `authenticated` com `bucket_id = 'store-items' and public.is_admin()`) em **Storage → Policies**.
 
