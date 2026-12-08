@@ -1,8 +1,10 @@
 import { useMemo, useState } from 'react';
 import { DetailsModal } from '../components/DetailsModal';
+import { ChampionsGallery } from '../components/ChampionsGallery';
 import { HighlightsGrid } from '../components/HighlightsGrid';
 import { PlayerName } from '../components/PlayerName';
 import { useChallenges } from '../hooks/useChallenges';
+import { useChampions } from '../hooks/useChampions';
 import { computeHighlights } from '../services/highlights';
 import { RaceChart } from '../components/RaceChart';
 import { RankingStats } from '../components/RankingPanel';
@@ -36,6 +38,7 @@ export function RankingPage({ currentUser }: RankingPageProps) {
   const { ranking, loading: rankingLoading, error: rankingError } = useRanking(roundId, data?.version);
   const waiting = (loading && !data) || (rankingLoading && ranking.length === 0);
   const history = useRankingHistory(data?.version);
+  const champions = useChampions(data?.version);
   const { challenges } = useChallenges(data?.season?.key || '', data?.version);
   // Destaques valem para a temporada inteira (ranking geral, nao o da rodada escolhida).
   const { ranking: seasonRanking } = useRanking(null, data?.version);
@@ -164,6 +167,8 @@ export function RankingPage({ currentUser }: RankingPageProps) {
           <RaceChart history={history} />
         </section>
       ) : null}
+
+      {scope === 'season' ? <ChampionsGallery champions={champions} /> : null}
 
       <DetailsModal user={detailsUser} data={data} roundId={roundId} onClose={() => setDetailsUser(null)} />
     </section>
