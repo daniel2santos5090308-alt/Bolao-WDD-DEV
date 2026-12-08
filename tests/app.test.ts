@@ -761,3 +761,31 @@ test('campeoes: agrupa por temporada (mais recente primeiro) e ordena o podio', 
   assert.equal(result[0].podium[0].userId, null);
   assert.deepEqual(groupChampions([]), []);
 });
+
+test('ajuda: rotas, pontos e Coins lidos das configuracoes, novidades uma vez', async () => {
+  const { parseRouteFromHash, parseHelpTopic } = await import('../src/app/routes.ts');
+  const { scoringRules, coinRewards, shouldShowWhatsNew, CURRENT_RELEASE, isHelpTopic } = await import('../src/services/help.ts');
+
+  assert.equal(parseRouteFromHash('#/ajuda', false), 'ajuda');
+  assert.equal(parseRouteFromHash('#/ajuda/desafios', false), 'ajuda');
+  assert.equal(parseRouteFromHash('#/admin', false), 'jogos');
+  assert.equal(parseHelpTopic('#/ajuda/desafios'), 'desafios');
+  assert.equal(parseHelpTopic('#/coins/desafios'), '');
+  assert.equal(isHelpTopic('loja'), true);
+  assert.equal(isHelpTopic('xyz'), false);
+
+  const rules = scoringRules({ id: 'default', exactScorePoints: 10, nearMissPoints: 6, correctResultPoints: 5, wrongPoints: 0, nearMissGoalDiff: 1, bonusMultiplier: 2, bonusEnabled: true });
+  assert.deepEqual(rules.map((row) => row.points), ['10 pontos', '6 pontos', '0 pontos', '2x os pontos']);
+  const noBonus = scoringRules({ id: 'default', exactScorePoints: 10, nearMissPoints: 1, correctResultPoints: 5, wrongPoints: 0, nearMissGoalDiff: 1, bonusMultiplier: 2, bonusEnabled: false });
+  assert.equal(noBonus.length, 3);
+  assert.equal(noBonus[1].points, '1 ponto');
+
+  const rewards = coinRewards({ initialBalance: 100, firstPlaceReward: 1000, secondPlaceReward: 750, thirdPlaceReward: 0, exactScoreReward: 50, bonusExactScoreReward: 100, fullRoundParticipationReward: 200 });
+  assert.equal(rewards.find((row) => row.label === '1º lugar da rodada')?.amount, '1.000 Coins');
+  assert.equal(rewards.some((row) => row.label === '3º lugar da rodada'), false);
+
+  assert.equal(shouldShowWhatsNew(null), true);
+  assert.equal(shouldShowWhatsNew('versao-antiga'), true);
+  assert.equal(shouldShowWhatsNew(CURRENT_RELEASE.id), false);
+  assert.equal(shouldShowWhatsNew(null, { id: 'x', slides: [] }), false);
+});

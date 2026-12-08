@@ -1,4 +1,5 @@
 import { useEffect, useMemo, useState } from 'react';
+import { HelpLink } from '../components/HelpLink';
 import type { AppRoute } from '../app/routes';
 import { ChallengesPanel } from '../components/ChallengesPanel';
 import { DetailsModal } from '../components/DetailsModal';
@@ -225,7 +226,7 @@ export function DashboardPage({ currentUser, availableBalance, onNavigate }: Das
           </button>
           <div className="round-stepper__title">
             <span className="eyebrow">{data?.season?.name || 'Temporada'}</span>
-            <h1>{round?.name || 'Sem rodadas'}</h1>
+            <div className="title-help"><h1>{round?.name || 'Sem rodadas'}</h1><HelpLink topic="pontuacao" label="pontuação" /></div>
             {firstDate ? (
               <span className="round-stepper__dates">
                 {formatShortDate(firstDate)}{lastDate && lastDate !== firstDate ? ` a ${formatShortDate(lastDate)}` : ''} · {roundMatches.length} {roundMatches.length === 1 ? 'jogo' : 'jogos'}

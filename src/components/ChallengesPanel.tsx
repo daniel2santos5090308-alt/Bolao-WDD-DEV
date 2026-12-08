@@ -1,4 +1,5 @@
 import { useMemo, useState, type FormEvent } from 'react';
+import { HelpLink } from './HelpLink';
 import {
   countOpenInRound,
   describeOutcome,
@@ -90,7 +91,7 @@ export function ChallengesPanel({ currentUser, users, round, roundMatches, chall
   return (
     <section className="panel challenges-panel" aria-label="Desafios da rodada">
       <header className="panel__header">
-        <h2>Desafios da rodada</h2>
+        <div className="title-help"><h2>Desafios da rodada</h2><HelpLink topic="desafios" label="desafios" /></div>
         {!isAdmin && roundOpen ? (
           <button type="button" className="link-button" onClick={() => { setFormOpen((value) => !value); setFeedback(null); }}>
             {formOpen ? 'Fechar' : 'Desafiar'}
