@@ -1,5 +1,30 @@
 # Release Notes
 
+## v3.19.0-dev - 2026-12-09
+
+Ajuda e novidades: o participante entende o bolão sem precisar perguntar. Somente DEV; produção recebe na janela de 23–24/01/2027.
+
+### Ajuda
+
+- Botão **?** no topo de todas as telas, que abre a página **Como funciona o bolão** com sete assuntos: pontuação e ranking, WDD Coins, desafios, conquistas, loja e avatar, tabela e galeria de campeões, e app no celular.
+- Os números vêm das configurações atuais, não de texto fixo: pontos por cravada, na trave e jogo bônus, prêmios de Coins por rodada e bônus de boas-vindas. Se o admin mudar um valor, a Ajuda acompanha.
+- **?** pequenos ao lado dos títulos (rodada em Jogos, Desafios da rodada, Ranking, Tabela, Carteira, Conquistas, Loja, Vitrine e App no celular) abrem a Ajuda direto no assunto certo.
+
+### Novidades
+
+- Pop-up de novidades com 5 telas curtas, mostrado uma vez por versão de novidades (a de 2027 apresenta Coins, desafios, conquistas e loja). A última tela leva à Ajuda.
+- Dá para rever pelo botão **Ver novidades**, na Ajuda.
+
+### Pontuação de 2027
+
+- "Na trave" (acertou o resultado, errou o placar) vale **6 pontos**, como na produção de 2026. O padrão anterior era 7.
+- `20261209100000_scoring_2027.sql` (pendente no DEV): troca para 6 só se o valor ainda for o padrão 7.
+
+### Testes
+
+- E2E: novidades aparecem uma vez e levam à Ajuda; a Ajuda mostra a pontuação configurada e os **?** abrem a seção certa. 74 testes E2E e 36 unitários.
+- `migrations_status_check.sql` passa a conferir 26 migrations.
+
 ## v3.18.0-dev - 2026-12-08
 
 Galeria de campeões: o pódio final de cada temporada fica guardado no Ranking. Somente DEV; produção recebe na janela de 23–24/01/2027.
